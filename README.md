@@ -33,6 +33,7 @@ MTG Card Primers treats your Magic knowledge the way Obsidian treats everything 
   - [Obsidian community directory](#obsidian-community-directory)
   - [Manual](#manual)
 - [Getting started](#getting-started)
+- [Privacy and permissions](#privacy-and-permissions)
 - [License](#license)
 - [Development](docs/development.md)
 
@@ -156,6 +157,12 @@ The folders and templates can be changed in **Settings → MTG Card Primers**.
 
 > [!NOTE]
 > The plugin only sends card lookups to Scryfall (names, set codes, card ids). Your notes are never sent. Images are links to Scryfall; nothing is downloaded into your vault. Details in [Development](docs/development.md#how-the-plugin-uses-scryfall).
+
+## Privacy and permissions
+
+- **Network:** card data, images and symbols come from [Scryfall](https://scryfall.com) (`api.scryfall.com`, `svgs.scryfall.io`). Only card names, set codes and collector numbers are sent. Nothing from your notes is uploaded, and there is no telemetry.
+- **Vault files:** the plugin looks through your notes' frontmatter (from Obsidian's metadata cache) to find the primer for a card (`mtg_oracle_id`, `mtg_name`) and the deck note for a commander (`mtg_commander`). It does not read other notes' content, and nothing leaves your device.
+- **Clipboard:** the plugin only writes to it, when you click **Copy** in *Export primer to Moxfield*. It never reads the clipboard.
 
 ## License
 
