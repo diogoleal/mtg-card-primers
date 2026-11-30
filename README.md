@@ -14,6 +14,26 @@ MTG Card Primers treats your Magic knowledge the way Obsidian treats everything 
 
 ![A card primer with the card, its symbols and a hover preview](https://raw.githubusercontent.com/diogoleal/mtg-card-primers/main/docs/images/primer.png)
 
+## Contents
+
+- [Feature Highlights](#feature-highlights)
+  - [📝 Card primers](#-card-primers) ([docs](docs/primers.md))
+  - [🏰 Deck primers](#-deck-primers) ([docs](docs/primers.md#deck-primers))
+  - [🃏 Decklists](#-decklists) ([docs](docs/decklists.md))
+  - [🔄 Sideboard and deck changes](#-sideboard-and-deck-changes) ([docs](docs/sideboard.md))
+  - [✋ Opening hands](#-opening-hands) ([docs](docs/hands.md))
+  - [🔗 Shared cards](#-shared-cards) ([docs](docs/shared.md))
+  - [♾️ Combos](#%EF%B8%8F-combos) ([docs](docs/combos.md))
+  - [🔮 Symbols](#-symbols) ([docs](docs/symbols.md))
+  - [👁️ Hover previews](#%EF%B8%8F-hover-previews) ([docs](docs/symbols.md#hover-popup))
+  - [🖼️ Insert into notes](#%EF%B8%8F-insert-into-notes) ([docs](docs/primers.md#insert-into-the-note-at-the-cursor))
+- [Installation](#installation)
+  - [Obsidian community directory](#obsidian-community-directory)
+  - [Manual](#manual)
+- [Getting started](#getting-started)
+- [License](#license)
+- [Development](docs/development.md)
+
 ## Feature Highlights
 
 ### 📝 Card primers
