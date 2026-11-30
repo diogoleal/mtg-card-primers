@@ -1,7 +1,9 @@
-import { App, Modal, Setting, SuggestModal } from 'obsidian';
+import { App, FuzzySuggestModal, Modal, Setting, SuggestModal, type FuzzyMatch } from 'obsidian';
+import { EXTRA_SYMBOLS } from './blocks';
+import { MANA_SYMBOLS } from './mana-symbols';
 import type { ScryfallCard } from './card';
 import { RARITY_NAMES, setSymbolValue } from './insert';
-import { appendSetSymbol } from './mana';
+import { appendManaText, appendSetSymbol } from './mana';
 import { languageName } from './localized';
 import { looksLikeMoxfieldLine, parseMoxfieldLine, type CardQuery } from './moxfield';
 import type { ScryfallClient } from './scryfall';
@@ -174,4 +176,34 @@ export function confirm(app: App, title: string, message: string, cta: string): 
 		modal.onClose = () => resolve(answered);
 		modal.open();
 	});
+}
+
+/** Picker for "Insert symbol": every mana symbol, loyalty costs, level bands and Commander brackets, drawn. */
+export class SymbolSuggestModal extends FuzzySuggestModal<readonly [string, string]> {
+	constructor(
+		app: App,
+		private onPick: (token: string) => void,
+	) {
+		super(app);
+		this.setPlaceholder('Symbol: type {B}, tap, loyalty, bracket…');
+	}
+
+	getItems(): (readonly [string, string])[] {
+		return [...Object.entries(MANA_SYMBOLS).map(([token, [, desc]]) => [token, desc] as const), ...EXTRA_SYMBOLS];
+	}
+
+	getItemText([token, desc]: readonly [string, string]): string {
+		return `${token} ${desc}`;
+	}
+
+	renderSuggestion({ item: [token, desc] }: FuzzyMatch<readonly [string, string]>, el: HTMLElement): void {
+		el.addClass('mtg-symbol-suggestion');
+		appendManaText(el.createSpan({ cls: 'mtg-symbol-suggestion-icon' }), token);
+		el.createSpan({ cls: 'mtg-symbol-suggestion-token', text: token });
+		el.createSpan({ cls: 'mtg-symbol-suggestion-desc', text: desc });
+	}
+
+	onChooseItem([token]: readonly [string, string]): void {
+		this.onPick(token);
+	}
 }

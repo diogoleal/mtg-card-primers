@@ -2252,3 +2252,27 @@ img.mtg-mana.mtg-mana-glyph {
 	height: 12px;
 	stroke-width: 3;
 }
+
+/* "Insert symbol" picker: the symbol, what you type, what it is. */
+.mtg-symbol-suggestion {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-3);
+}
+
+.mtg-symbol-suggestion-icon {
+	display: flex;
+	flex: none;
+	justify-content: center;
+	min-width: 3.5em;
+}
+
+.mtg-symbol-suggestion-token {
+	font-family: var(--font-monospace);
+	font-size: var(--font-ui-small);
+}
+
+.mtg-symbol-suggestion-desc {
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}

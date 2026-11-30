@@ -1,4 +1,5 @@
-import { Editor, Notice, Plugin, TFile, type WorkspaceLeaf } from 'obsidian';
+import { Editor, MarkdownView, moment, Notice, Plugin, TFile, type WorkspaceLeaf } from 'obsidian';
+import { blockText, cardBlockText, sharedBlockText, type BlockKind, type BlockText } from './blocks';
 import { toCardInfo, type CardInfo, type ScryfallCard } from './card';
 import { renderCardBlock } from './codeblock';
 import { renderComboBlock } from './combo-view';
@@ -8,8 +9,8 @@ import { cardImageMarkdown, cardTextMarkdown, setSymbolToken } from './insert';
 import { configureSetLookup, replaceManaInElement } from './mana';
 import { removeRarityGradients } from './svg';
 import { manaLivePreview } from './mana-editor';
-import { CardSuggestModal, confirm, PrintSuggestModal } from './modal';
-import type { CardQuery } from './moxfield';
+import { CardSuggestModal, confirm, PrintSuggestModal, SymbolSuggestModal } from './modal';
+import { parseMoxfieldLine, type CardQuery } from './moxfield';
 import { createDeckPrimer, createPrimer, findPrimerByOracleId } from './primers';
 import { ScryfallClient } from './scryfall';
 import { renderSwapBlock, SWAP_BLOCKS } from './swap-view';
@@ -86,6 +87,91 @@ export default class MtgCardPrimersPlugin extends Plugin {
 				this.pickPrint('Set symbol: name or Moxfield line', (print) => {
 					editor.replaceSelection(setSymbolToken(print));
 				}),
+		});
+
+		this.addCommand({
+			id: 'insert-card-block',
+			name: 'Insert card block',
+			editorCallback: (editor) =>
+				this.pickCard('Card block: name or Moxfield line', async (q) => {
+					const card = await this.scryfall.resolve(q);
+					insertBlock(editor, cardBlockText({ ...q, name: card.name }));
+				}),
+		});
+
+		const blocks: [BlockKind, string, string][] = [
+			['mtg-deck', 'insert-decklist', 'Insert decklist'],
+			['mtg-combo', 'insert-combo', 'Insert combo'],
+			['mtg-hand', 'insert-opening-hand', 'Insert opening hand'],
+			['mtg-sideboard', 'insert-sideboard-guide', 'Insert sideboard guide'],
+			['mtg-changes', 'insert-deck-changes', 'Insert deck changes log'],
+		];
+		for (const [kind, id, name] of blocks) {
+			// With a selection (a pasted decklist), the selected lines go inside the block.
+			this.addCommand({
+				id,
+				name,
+				editorCallback: (editor) => insertBlock(editor, blockText(kind, editor.getSelection(), moment().format('YYYY-MM-DD'))),
+			});
+		}
+
+		this.addCommand({
+			id: 'insert-shared-card',
+			name: 'Insert shared card',
+			editorCallback: (editor) => {
+				if (editor.getSelection().trim()) {
+					insertBlock(editor, blockText('mtg-shared', editor.getSelection(), ''));
+					return;
+				}
+				this.pickCard('Shared card: name or Moxfield line', async (q) => {
+					const card = await this.scryfall.resolve(q);
+					insertBlock(editor, sharedBlockText({ ...q, name: card.name }));
+				});
+			},
+		});
+
+		this.addCommand({
+			id: 'insert-symbol',
+			name: 'Insert symbol (mana, loyalty, bracket…)',
+			editorCallback: (editor) => new SymbolSuggestModal(this.app, (token) => editor.replaceSelection(token)).open(),
+		});
+
+		this.addCommand({
+			id: 'open-linked-card-primer',
+			name: 'Open primer of the card link at the cursor',
+			editorCallback: (editor) => {
+				const name = linkAtCursor(editor) ?? editor.getSelection().trim();
+				const query = name ? parseMoxfieldLine(name) : null;
+				if (!query) {
+					new Notice('Put the cursor on a [[Card name]] link, or select a card name.');
+					return;
+				}
+				void this.scryfall
+					.resolve(query)
+					.then((card) => this.openPrimer(card, 'panel'))
+					.catch(showError);
+			},
+		});
+
+		this.addCommand({
+			id: 'toggle-hover-popup',
+			name: 'Toggle card previews on hover',
+			callback: async () => {
+				this.settings.hoverPopup = !this.settings.hoverPopup;
+				await this.saveSettings();
+				new Notice(`Card previews on hover: ${this.settings.hoverPopup ? 'on' : 'off'}`);
+			},
+		});
+
+		this.addCommand({
+			id: 'toggle-symbols',
+			name: 'Toggle symbols in notes',
+			callback: async () => {
+				this.settings.manaSymbols = !this.settings.manaSymbols;
+				await this.saveSettings();
+				this.refreshSymbols();
+				new Notice(`Symbols in notes: ${this.settings.manaSymbols ? 'on' : 'off'}`);
+			},
 		});
 
 		configureSetLookup(
@@ -239,6 +325,14 @@ export default class MtgCardPrimersPlugin extends Plugin {
 		return card;
 	}
 
+	/** Draws the open notes again after the symbols setting changes (editor and reading view). */
+	refreshSymbols(): void {
+		this.app.workspace.updateOptions();
+		this.app.workspace.iterateAllLeaves((leaf) => {
+			if (leaf.view instanceof MarkdownView) leaf.view.previewMode.rerender(true);
+		});
+	}
+
 	/** The main window's document and each open popout window's. */
 	windowDocuments(): Document[] {
 		const docs = new Set<Document>([this.app.workspace.containerEl.ownerDocument]);
@@ -246,7 +340,7 @@ export default class MtgCardPrimersPlugin extends Plugin {
 		return [...docs];
 	}
 
-		private async openFile(file: TFile) {
+	private async openFile(file: TFile) {
 		await this.app.workspace.getLeaf(false).openFile(file);
 	}
 }
@@ -260,7 +354,8 @@ function showError(e: unknown): void {
  * Inserts Markdown as its own block, separated by blank lines from the text around it.
  * Without the blank line after, text that follows a blockquote would be pulled into it.
  */
-function insertBlock(editor: Editor, markdown: string): void {
+function insertBlock(editor: Editor, markdown: string | BlockText): void {
+	const { markdown: text, cursor } = typeof markdown === 'string' ? { markdown, cursor: undefined } : markdown;
 	const from = editor.getCursor('from');
 	const to = editor.getCursor('to');
 	const before = editor.getLine(from.line).slice(0, from.ch);
@@ -269,7 +364,19 @@ function insertBlock(editor: Editor, markdown: string): void {
 	const nextLine = to.line + 1 < editor.lineCount() ? editor.getLine(to.line + 1) : '';
 	const prefix = before.trim() !== '' ? '\n\n' : prevLine.trim() !== '' ? '\n' : '';
 	const suffix = after.trim() !== '' ? '\n\n' : nextLine.trim() !== '' ? '\n' : '';
-	editor.replaceSelection(`${prefix}${markdown}${suffix}`);
+	const start = editor.posToOffset(from);
+	editor.replaceSelection(`${prefix}${text}${suffix}`);
+	// A new block: the cursor on the first line to fill in.
+	if (cursor !== undefined) editor.setCursor(editor.offsetToPos(start + prefix.length + cursor));
+}
+
+/** The target of the [[wikilink]] under the cursor ("Sol Ring" in "[[Sol Ring|the ring]]"). */
+function linkAtCursor(editor: Editor): string | null {
+	const { line, ch } = editor.getCursor();
+	for (const m of editor.getLine(line).matchAll(/\[\[([^\]|#]+)(?:[#|][^\]]*)?\]\]/g)) {
+		if (m.index <= ch && ch <= m.index + m[0].length) return m[1]!.trim();
+	}
+	return null;
 }
 
 /** Card images are missing for a few cards (some digital-only printings). */

@@ -209,7 +209,7 @@ export class MtgCardPrimersSettingTab extends PluginSettingTab {
 				t.setValue(this.plugin.settings.manaSymbols).onChange(async (value) => {
 					this.plugin.settings.manaSymbols = value;
 					await this.plugin.saveSettings();
-					this.app.workspace.updateOptions();
+					this.plugin.refreshSymbols();
 				}),
 			);
 	}

@@ -15,8 +15,19 @@ All commands are in the command palette (`Ctrl/Cmd+P`):
 | **Insert card art (illustration only)** | Inserts the illustration of the edition you pick. |
 | **Insert full card image (choose edition)** | Inserts the whole card image of the edition you pick. |
 | **Insert set symbol** | Inserts the set symbol of the edition you pick. |
+| **Insert card block** | Card search, then an [`mtg-card`](#mtg-card-block) block for that card and edition. |
+| **Insert decklist** | An [`mtg-deck`](decklists.md) block. Paste a list, select it and run the command to put it inside the block. |
+| **Insert combo** | An empty [`mtg-combo`](combos.md) block, or the selected lines inside one. |
+| **Insert opening hand** | An [`mtg-hand`](hands.md) block with `keep` and `why:`, the cursor where the cards go. |
+| **Insert sideboard guide** | An [`mtg-sideboard`](sideboard.md) block with a `vs. …:` matchup to name. |
+| **Insert deck changes log** | An [`mtg-changes`](sideboard.md) block headed with today's date. |
+| **Insert shared card** | Card search, then an [`mtg-shared`](shared.md) block with the card and two decks to name. |
+| **Insert symbol (mana, loyalty, bracket…)** | A list of every [symbol](symbols.md), drawn: mana, `{T}`, loyalty, level and Commander brackets. Type to filter (`{B}`, `tap`, `bracket`). |
+| **Open primer of the card link at the cursor** | With the cursor on `[[Sol Ring]]` (or a card name selected), opens that card's primer in the side panel, creating it if needed. |
+| **Toggle card previews on hover** | Turns the [hover popup](symbols.md#hover-popup) on or off. |
+| **Toggle symbols in notes** | Turns the [symbols](symbols.md) on or off and redraws the open notes. |
 
-The insert commands only appear while a note is open in the editor. Details in [Insert into the note](#insert-into-the-note-at-the-cursor).
+The block commands put the cursor on the first line to fill in. The insert commands only appear while a note is open in the editor. Details in [Insert into the note](#insert-into-the-note-at-the-cursor).
 
 ## Card search
 
