@@ -27,6 +27,7 @@ MTG Card Primers treats your Magic knowledge the way Obsidian treats everything 
   - [🔮 Symbols](#-symbols) ([docs](docs/symbols.md))
   - [👁️ Hover previews](#%EF%B8%8F-hover-previews) ([docs](docs/symbols.md#hover-popup))
   - [🖼️ Insert into notes](#%EF%B8%8F-insert-into-notes) ([docs](docs/primers.md#insert-into-the-note-at-the-cursor))
+  - [📤 Export to Moxfield](#-export-to-moxfield) ([docs](docs/moxfield.md))
   - [⌨️ Command palette](#%EF%B8%8F-command-palette) ([docs](docs/primers.md#commands))
 - [Installation](#installation)
   - [Obsidian community directory](#obsidian-community-directory)
@@ -93,6 +94,10 @@ Hover a `[[Card name]]` link and the card appears, even if you haven't written a
 
 Insert a card's text, its art, the full card image of any edition, or its set symbol at the cursor, as plain Markdown.
 
+### 📤 Export to Moxfield
+
+Copy a primer and paste it in the deck's Primer tab on Moxfield, with nothing to fix: card links, mana symbols, combos, opening hands and sideboard plans come out the way Moxfield shows them. Or save it as a file.
+
 ### ⌨️ Command palette
 
 Everything is a command away: open the palette (`Ctrl/Cmd+P`) and type **mtg**.
@@ -109,6 +114,7 @@ Everything is a command away: open the palette (`Ctrl/Cmd+P`) and type **mtg**.
 | **Insert card text** · **Insert card art** · **Insert full card image** · **Insert set symbol** | The card's text or images, as plain Markdown |
 | **Insert symbol** | Pick from every mana symbol, loyalty cost and Commander bracket, drawn |
 | **Open primer of the card link at the cursor** | The primer of the `[[Card]]` under the cursor, in the side panel |
+| **Export primer to Moxfield** | The note as a Moxfield primer, ready to paste, or saved as a file |
 | **Toggle card previews on hover** · **Toggle symbols in notes** | Turn those features on or off |
 
 The block commands put the cursor where you start typing.
@@ -121,7 +127,8 @@ The block commands put the cursor where you start typing.
 > [opening hands](docs/hands.md) ·
 > [shared cards](docs/shared.md) ·
 > [combos](docs/combos.md) ·
-> [symbols and hover previews](docs/symbols.md).
+> [symbols and hover previews](docs/symbols.md) ·
+> [export to Moxfield](docs/moxfield.md).
 
 ## Installation
 

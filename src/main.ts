@@ -1,4 +1,4 @@
-import { Editor, MarkdownView, moment, Notice, Plugin, TFile, type WorkspaceLeaf } from 'obsidian';
+import { Editor, MarkdownView, Notice, Plugin, TFile, type WorkspaceLeaf } from 'obsidian';
 import { blockText, cardBlockText, sharedBlockText, type BlockKind, type BlockText } from './blocks';
 import { toCardInfo, type CardInfo, type ScryfallCard } from './card';
 import { renderCardBlock } from './codeblock';
@@ -16,6 +16,7 @@ import { ScryfallClient } from './scryfall';
 import { renderSwapBlock, SWAP_BLOCKS } from './swap-view';
 import { renderHandBlock } from './hand-view';
 import { renderSharedBlock } from './shared-view';
+import { exportToMoxfield } from './moxfield-export-view';
 import { DEFAULT_SETTINGS, MtgCardPrimersSettings, MtgCardPrimersSettingTab } from './settings';
 
 export default class MtgCardPrimersPlugin extends Plugin {
@@ -111,7 +112,7 @@ export default class MtgCardPrimersPlugin extends Plugin {
 			this.addCommand({
 				id,
 				name,
-				editorCallback: (editor) => insertBlock(editor, blockText(kind, editor.getSelection(), moment().format('YYYY-MM-DD'))),
+				editorCallback: (editor) => insertBlock(editor, blockText(kind, editor.getSelection(), today())),
 			});
 		}
 
@@ -152,6 +153,28 @@ export default class MtgCardPrimersPlugin extends Plugin {
 					.catch(showError);
 			},
 		});
+
+		this.addCommand({
+			id: 'export-to-moxfield',
+			name: 'Export primer to Moxfield (copy or save)',
+			checkCallback: (checking) => {
+				const file = this.app.workspace.getActiveFile();
+				if (!file || file.extension !== 'md') return false;
+				if (!checking) void exportToMoxfield(this, file).catch(showError);
+				return true;
+			},
+		});
+		this.registerEvent(
+			this.app.workspace.on('file-menu', (menu, file) => {
+				if (!(file instanceof TFile) || file.extension !== 'md') return;
+				menu.addItem((item) =>
+					item
+						.setTitle('Export primer to Moxfield')
+						.setIcon('clipboard-copy')
+						.onClick(() => void exportToMoxfield(this, file).catch(showError)),
+				);
+			}),
+		);
 
 		this.addCommand({
 			id: 'toggle-hover-popup',
@@ -368,6 +391,13 @@ function insertBlock(editor: Editor, markdown: string | BlockText): void {
 	editor.replaceSelection(`${prefix}${text}${suffix}`);
 	// A new block: the cursor on the first line to fill in.
 	if (cursor !== undefined) editor.setCursor(editor.offsetToPos(start + prefix.length + cursor));
+}
+
+/** Today's date as YYYY-MM-DD, in local time. */
+function today(): string {
+	const d = new Date();
+	const pad = (n: number) => String(n).padStart(2, '0');
+	return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
 
 /** The target of the [[wikilink]] under the cursor ("Sol Ring" in "[[Sol Ring|the ring]]"). */

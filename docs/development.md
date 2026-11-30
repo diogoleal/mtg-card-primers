@@ -57,6 +57,7 @@ Unit tests (`node:test`, no dependencies) cover:
 - link path cleanup
 - the symbol scanner (mana, loyalty, level, set and bracket symbols)
 - the Markdown built by the insert commands
+- the Moxfield export (links, symbols, callouts, tables and each block)
 - the code blocks the block commands write (`Insert decklist`, `Insert opening hand`…) and where they put the cursor
 
 ## Releasing

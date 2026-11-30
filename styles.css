@@ -2276,3 +2276,22 @@ img.mtg-mana.mtg-mana-glyph {
 	color: var(--text-muted);
 	font-size: var(--font-ui-small);
 }
+
+/* "Export primer to Moxfield": the text to paste, before copying or saving it. */
+.mtg-moxfield-modal {
+	width: min(760px, 92vw);
+}
+
+.mtg-moxfield-hint {
+	margin-top: 0;
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
+.mtg-moxfield-text {
+	width: 100%;
+	height: min(55vh, 520px);
+	font-family: var(--font-monospace);
+	font-size: var(--font-ui-small);
+	resize: vertical;
+}

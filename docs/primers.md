@@ -24,6 +24,7 @@ All commands are in the command palette (`Ctrl/Cmd+P`):
 | **Insert shared card** | Card search, then an [`mtg-shared`](shared.md) block with the card and two decks to name. |
 | **Insert symbol (mana, loyalty, bracket…)** | A list of every [symbol](symbols.md), drawn: mana, `{T}`, loyalty, level and Commander brackets. Type to filter (`{B}`, `tap`, `bracket`). |
 | **Open primer of the card link at the cursor** | With the cursor on `[[Sol Ring]]` (or a card name selected), opens that card's primer in the side panel, creating it if needed. |
+| **Export primer to Moxfield (copy or save)** | The open note as a [Moxfield primer](moxfield.md), to copy or save as a file. Also in the note's right-click menu. |
 | **Toggle card previews on hover** | Turns the [hover popup](symbols.md#hover-popup) on or off. |
 | **Toggle symbols in notes** | Turns the [symbols](symbols.md) on or off and redraws the open notes. |
 
