@@ -21,6 +21,8 @@ All commands are in the command palette (`Ctrl/Cmd+P`):
 | **Insert opening hand** | An [`mtg-hand`](hands.md) block with `keep` and `why:`, the cursor where the cards go. |
 | **Insert sideboard guide** | An [`mtg-sideboard`](sideboard.md) block with a `vs. …:` matchup to name. |
 | **Insert deck changes log** | An [`mtg-changes`](sideboard.md) block headed with today's date. |
+| **Insert game log** | An [`mtg-games`](games.md) block with today's date, the cursor where the opponents go. |
+| **Log a game** | Asks for the result, date, opponents and how it went, and adds the game to the note's [`mtg-games`](games.md) block (or a new **Games** section). |
 | **Insert shared card** | Card search, then an [`mtg-shared`](shared.md) block with the card and two decks to name. |
 | **Insert symbol (mana, loyalty, bracket…)** | A list of every [symbol](symbols.md), drawn: mana, `{T}`, loyalty, level and Commander brackets. Type to filter (`{B}`, `tap`, `bracket`). |
 | **Open primer of the card link at the cursor** | With the cursor on `[[Sol Ring]]` (or a card name selected), opens that card's primer in the side panel, creating it if needed. |

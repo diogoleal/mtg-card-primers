@@ -5,7 +5,7 @@
  */
 import type { CardQuery } from './moxfield.ts';
 
-export type BlockKind = 'mtg-deck' | 'mtg-combo' | 'mtg-hand' | 'mtg-sideboard' | 'mtg-changes' | 'mtg-shared';
+export type BlockKind = 'mtg-deck' | 'mtg-combo' | 'mtg-hand' | 'mtg-sideboard' | 'mtg-changes' | 'mtg-shared' | 'mtg-games';
 
 export interface BlockText {
 	markdown: string;
@@ -21,6 +21,7 @@ const SKELETONS: Record<BlockKind, (today: string) => string> = {
 	'mtg-sideboard': () => 'vs. |:\n// Out -> In — why',
 	'mtg-changes': (today) => `${today}:\n|\n// Out -> In — why`,
 	'mtg-shared': () => '|\n- [x] \n- [ ] ',
+	'mtg-games': (today) => `// date: result vs opponents — how it won or lost\n${today}: win vs |`,
 };
 
 /**

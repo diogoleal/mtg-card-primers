@@ -16,6 +16,8 @@ import { ScryfallClient } from './scryfall';
 import { renderSwapBlock, SWAP_BLOCKS } from './swap-view';
 import { renderHandBlock } from './hand-view';
 import { renderSharedBlock } from './shared-view';
+import { askGame, renderGamesBlock, today } from './games-view';
+import { addGame } from './games';
 import { exportToMoxfield } from './moxfield-export-view';
 import { DEFAULT_SETTINGS, MtgCardPrimersSettings, MtgCardPrimersSettingTab } from './settings';
 
@@ -106,6 +108,7 @@ export default class MtgCardPrimersPlugin extends Plugin {
 			['mtg-hand', 'insert-opening-hand', 'Insert opening hand'],
 			['mtg-sideboard', 'insert-sideboard-guide', 'Insert sideboard guide'],
 			['mtg-changes', 'insert-deck-changes', 'Insert deck changes log'],
+			['mtg-games', 'insert-game-log', 'Insert game log'],
 		];
 		for (const [kind, id, name] of blocks) {
 			// With a selection (a pasted decklist), the selected lines go inside the block.
@@ -151,6 +154,23 @@ export default class MtgCardPrimersPlugin extends Plugin {
 					.resolve(query)
 					.then((card) => this.openPrimer(card, 'panel'))
 					.catch(showError);
+			},
+		});
+
+		this.addCommand({
+			id: 'log-game',
+			name: 'Log a game',
+			checkCallback: (checking) => {
+				const file = this.app.workspace.getActiveFile();
+				if (!file || file.extension !== 'md') return false;
+				if (!checking) {
+					void askGame(this.app).then(async (line) => {
+						if (!line) return;
+						await this.app.vault.process(file, (note) => addGame(note, line));
+						new Notice(`Game logged in ${file.basename}.`);
+					});
+				}
+				return true;
 			},
 		});
 
@@ -218,6 +238,9 @@ export default class MtgCardPrimersPlugin extends Plugin {
 		);
 		this.registerMarkdownCodeBlockProcessor('mtg-shared', (source, el, ctx) =>
 			renderSharedBlock(this, source, el, ctx),
+		);
+		this.registerMarkdownCodeBlockProcessor('mtg-games', (source, el, ctx) =>
+			renderGamesBlock(this, source, el, ctx),
 		);
 		for (const language of Object.keys(SWAP_BLOCKS)) {
 			this.registerMarkdownCodeBlockProcessor(language, (source, el, ctx) =>
@@ -393,12 +416,6 @@ function insertBlock(editor: Editor, markdown: string | BlockText): void {
 	if (cursor !== undefined) editor.setCursor(editor.offsetToPos(start + prefix.length + cursor));
 }
 
-/** Today's date as YYYY-MM-DD, in local time. */
-function today(): string {
-	const d = new Date();
-	const pad = (n: number) => String(n).padStart(2, '0');
-	return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-}
 
 /** The target of the [[wikilink]] under the cursor ("Sol Ring" in "[[Sol Ring|the ring]]"). */
 function linkAtCursor(editor: Editor): string | null {

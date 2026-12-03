@@ -32,6 +32,7 @@ The plugin's blocks:
 | `mtg-combo` | the title, the keywords, one line per zone with the cards and what happens to them, the result, the steps, how it works and the weak points. The empty combo of a new primer is left out |
 | `mtg-hand` | **Opening hand: Keep** (or Mulligan), on the play or draw, the cards with their notes, and why |
 | `mtg-sideboard`, `mtg-changes` | one line per change: **Out:** … · **In:** … — why, under each matchup or date |
+| `mtg-games` | the record (**Record: 4 wins, 2 losses** · 67% win rate in 6 games), then one line per game, the most recent first: date, result, opponents and how it went |
 | `mtg-card` | `[[Card name]]` |
 | `mtg-deck` | left out: the deck on Moxfield has its own list |
 | `mtg-shared` | left out: which of your decks has a card is yours only |

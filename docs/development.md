@@ -52,6 +52,7 @@ Unit tests (`node:test`, no dependencies) cover:
 - the `mtg-sideboard` / `mtg-changes` parser (arrows, quantities, lists, groups, reasons)
 - the `mtg-hand` parser (cards, keep or mulligan, play or draw, notes)
 - the `mtg-shared` parser (cards, decks, where the card is, moving it)
+- the `mtg-games` parser and record (results, dates, opponents, streaks, adding a game)
 - matching card names in other languages
 - file name sanitization
 - link path cleanup

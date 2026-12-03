@@ -17,18 +17,19 @@ MTG Card Primers treats your Magic knowledge the way Obsidian treats everything 
 ## Contents
 
 - [Feature Highlights](#feature-highlights)
-  - [📝 Card primers](#-card-primers) ([docs](docs/primers.md))
-  - [🏰 Deck primers](#-deck-primers) ([docs](docs/primers.md#deck-primers))
-  - [🃏 Decklists](#-decklists) ([docs](docs/decklists.md))
-  - [🔄 Sideboard and deck changes](#-sideboard-and-deck-changes) ([docs](docs/sideboard.md))
-  - [✋ Opening hands](#-opening-hands) ([docs](docs/hands.md))
-  - [🔗 Shared cards](#-shared-cards) ([docs](docs/shared.md))
-  - [♾️ Combos](#%EF%B8%8F-combos) ([docs](docs/combos.md))
-  - [🔮 Symbols](#-symbols) ([docs](docs/symbols.md))
-  - [👁️ Hover previews](#%EF%B8%8F-hover-previews) ([docs](docs/symbols.md#hover-popup))
-  - [🖼️ Insert into notes](#%EF%B8%8F-insert-into-notes) ([docs](docs/primers.md#insert-into-the-note-at-the-cursor))
-  - [📤 Export to Moxfield](#-export-to-moxfield) ([docs](docs/moxfield.md))
-  - [⌨️ Command palette](#%EF%B8%8F-command-palette) ([docs](docs/primers.md#commands))
+  - [Card primers](#card-primers) ([docs](docs/primers.md))
+  - [Deck primers](#deck-primers) ([docs](docs/primers.md#deck-primers))
+  - [Decklists](#decklists) ([docs](docs/decklists.md))
+  - [Sideboard and deck changes](#sideboard-and-deck-changes) ([docs](docs/sideboard.md))
+  - [Opening hands](#opening-hands) ([docs](docs/hands.md))
+  - [Shared cards](#shared-cards) ([docs](docs/shared.md))
+  - [Combos](#combos) ([docs](docs/combos.md))
+  - [Games](#games) ([docs](docs/games.md))
+  - [Symbols](#symbols) ([docs](docs/symbols.md))
+  - [Hover previews](#hover-previews) ([docs](docs/symbols.md#hover-popup))
+  - [Insert into notes](#insert-into-notes) ([docs](docs/primers.md#insert-into-the-note-at-the-cursor))
+  - [Export to Moxfield](#export-to-moxfield) ([docs](docs/moxfield.md))
+  - [Command palette](#command-palette) ([docs](docs/primers.md#commands))
 - [Installation](#installation)
   - [Obsidian community directory](#obsidian-community-directory)
   - [Manual](#manual)
@@ -39,27 +40,27 @@ MTG Card Primers treats your Magic knowledge the way Obsidian treats everything 
 
 ## Feature Highlights
 
-### 📝 Card primers
+### Card primers
 
 Run **New card primer**, pick a card, and you get a note made from your template, with the card's data saved in the frontmatter. Every printing of a card shares the same primer, so you never end up with duplicates. Find cards by name, by pasting a Moxfield line (`1 Sol Ring (C21) 263`), or by their name in another language (`Anel Solar`).
 
-### 🏰 Deck primers
+### Deck primers
 
 **New deck primer** asks for a commander and creates a note ready to fill in: the decklist, how the deck wins, combos, tutors, the opening hands to keep or mulligan, what shuts it down and a log of the changes you make.
 
-### 🃏 Decklists
+### Decklists
 
 Paste a list from Moxfield, Arena or MTGO into an `mtg-deck` block and see it as a text list, stacks of cards or a grid of whole cards, sorted by type, name, mana value or colour. Pick the edition of each card, mark your foils, and click a card to open its primer in the side panel while the deck stays in view.
 
 ![A decklist shown as stacks of cards](https://raw.githubusercontent.com/diogoleal/mtg-card-primers/main/docs/images/deck-images.png)
 
-### 🔄 Sideboard and deck changes
+### Sideboard and deck changes
 
 Write `Fabled Passage -> Verdant Catacombs` in an `mtg-sideboard` or `mtg-changes` block and see what comes out of the deck and what goes in, with an arrow between the cards, the totals and the reason for each change. Group the changes by matchup, or keep a dated log of your deck.
 
 ![A sideboard guide: the cards that come out, an arrow, and the cards that go in](https://raw.githubusercontent.com/diogoleal/mtg-card-primers/main/docs/images/sideboard.png)
 
-### ✋ Opening hands
+### Opening hands
 
 List seven cards in an `mtg-hand` block, write `keep` or `mulligan` and why, and see the hand fanned out with a green Keep or red Mulligan badge and its count of lands and spells. Show which hands your deck keeps and which it sends back.
 
@@ -67,7 +68,7 @@ List seven cards in an `mtg-hand` block, write `keep` or `mulligan` and why, and
 |---|---|
 | ![A hand to keep, with a green Keep badge](https://raw.githubusercontent.com/diogoleal/mtg-card-primers/main/docs/images/hand-keep.png) | ![A hand to mulligan, faded, with a red Mulligan badge](https://raw.githubusercontent.com/diogoleal/mtg-card-primers/main/docs/images/hand-mulligan.png) |
 
-### 🔗 Shared cards
+### Shared cards
 
 Own one Blackblade Reforged for three decks? List the card and the decks that share it in an `mtg-shared` block, and mark the deck that has it now. Each deck shows its commander's art, and **Move here** updates the note when the card changes decks. Switch to the **Compact** view to see every shared card on one line, with a pill per deck.
 
@@ -75,31 +76,37 @@ Own one Blackblade Reforged for three decks? List the card and the decks that sh
 |---|---|
 | ![Blackblade Reforged shared by three decks, with Arahbo holding it](https://raw.githubusercontent.com/diogoleal/mtg-card-primers/main/docs/images/shared.png) | ![The compact view: one line per card and a pill per deck](https://raw.githubusercontent.com/diogoleal/mtg-card-primers/main/docs/images/shared-compact.png) |
 
-### ♾️ Combos
+### Combos
 
 The `mtg-combo` block draws a combo the way it sits on the table: each card in its zone (battlefield, graveyard, stack…), with sacrificed and tapped cards marked, targets and tokens. Add the result, how it works and its weak points, in Markdown.
 
 ![A combo with each card in its zone: sacrificed cards marked, a target, results and how it works](https://raw.githubusercontent.com/diogoleal/mtg-card-primers/main/docs/images/combo.png)
 
-### 🔮 Symbols
+### Games
+
+Log every game a deck plays in an `mtg-games` block, one line each: `2026-11-28: win vs Atraxa, Yuriko, Krenko — Craterhoof`. See the deck's win rate against the 25% you'd get by chance, its streak, how it does against each commander, and what wins or loses its games. **Log game** adds a game without typing the line.
+
+![A game log: the win rate, the games with each opponent's commander, the record against each commander, and how the deck wins and loses](https://raw.githubusercontent.com/diogoleal/mtg-card-primers/main/docs/images/games.png)
+
+### Symbols
 
 Write `{1}{B}`, `{T}`, `[+1]`, `{set:dsc:m}` or `[BRACKET 3]` in any note and they turn into mana symbols, loyalty shields, set symbols and Commander bracket badges.
 
 ![What you write and the symbols you see: mana, loyalty, level, set symbols and Commander brackets](https://raw.githubusercontent.com/diogoleal/mtg-card-primers/main/docs/images/symbols.png)
 
-### 👁️ Hover previews
+### Hover previews
 
 Hover a `[[Card name]]` link and the card appears, even if you haven't written a primer for it yet.
 
-### 🖼️ Insert into notes
+### Insert into notes
 
 Insert a card's text, its art, the full card image of any edition, or its set symbol at the cursor, as plain Markdown.
 
-### 📤 Export to Moxfield
+### Export to Moxfield
 
 Copy a primer and paste it in the deck's Primer tab on Moxfield, with nothing to fix: card links, mana symbols, combos, opening hands and sideboard plans come out the way Moxfield shows them. Or save it as a file.
 
-### ⌨️ Command palette
+### Command palette
 
 Everything is a command away: open the palette (`Ctrl/Cmd+P`) and type **mtg**.
 
@@ -112,6 +119,7 @@ Everything is a command away: open the palette (`Ctrl/Cmd+P`) and type **mtg**.
 | **Insert opening hand** | An opening hand with `keep` and `why:` |
 | **Insert sideboard guide** · **Insert deck changes log** | A sideboard plan, or a log of changes that starts with today's date |
 | **Insert shared card** | A card and the decks that share it |
+| **Insert game log** · **Log a game** | A game log, or a game added to the note's log |
 | **Insert card text** · **Insert card art** · **Insert full card image** · **Insert set symbol** | The card's text or images, as plain Markdown |
 | **Insert symbol** | Pick from every mana symbol, loyalty cost and Commander bracket, drawn |
 | **Open primer of the card link at the cursor** | The primer of the `[[Card]]` under the cursor, in the side panel |
@@ -128,6 +136,7 @@ The block commands put the cursor where you start typing.
 > [opening hands](docs/hands.md) ·
 > [shared cards](docs/shared.md) ·
 > [combos](docs/combos.md) ·
+> [games](docs/games.md) ·
 > [symbols and hover previews](docs/symbols.md) ·
 > [export to Moxfield](docs/moxfield.md).
 
@@ -154,6 +163,8 @@ You can also see the listing at https://community.obsidian.md/plugins/mtg-card-p
 4. For a deck, run **New deck primer**, pick your commander and paste the rest of the list under `Deck`.
 
 The folders and templates can be changed in **Settings → MTG Card Primers**.
+
+Want to see every block in one note? [example-primer.md](docs/example-primer.md) is a complete deck primer for Teysa Karlov aristocrats. Copy it into your vault to see it rendered.
 
 > [!NOTE]
 > The plugin only sends card lookups to Scryfall (names, set codes, card ids). Your notes are never sent. Images are links to Scryfall; nothing is downloaded into your vault. Details in [Development](docs/development.md#how-the-plugin-uses-scryfall).

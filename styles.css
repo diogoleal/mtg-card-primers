@@ -2295,3 +2295,342 @@ img.mtg-mana.mtg-mana-glyph {
 	font-size: var(--font-ui-small);
 	resize: vertical;
 }
+
+/* ── mtg-games: a deck's game log and record ── */
+
+.mtg-games {
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-4-3);
+	margin: var(--size-4-2) 0;
+	padding: var(--size-4-3);
+	border: 1px solid var(--background-modifier-border);
+	border-top: 3px solid var(--interactive-accent);
+	border-radius: var(--radius-l);
+	background: var(--background-secondary);
+}
+
+.mtg-games .is-win {
+	--mtg-games-tone: var(--color-green);
+	--mtg-games-tone-rgb: var(--color-green-rgb);
+}
+
+.mtg-games .is-loss {
+	--mtg-games-tone: var(--color-red);
+	--mtg-games-tone-rgb: var(--color-red-rgb);
+}
+
+.mtg-games .is-draw {
+	--mtg-games-tone: var(--text-muted);
+	--mtg-games-tone-rgb: var(--mono-rgb-100);
+}
+
+.mtg-games-header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--size-4-2) var(--size-4-3);
+}
+
+.mtg-games-title {
+	display: flex;
+	align-items: center;
+	gap: var(--size-2-3);
+	font-size: var(--font-ui-large);
+	font-weight: var(--font-bold);
+}
+
+.mtg-games-title-icon {
+	display: flex;
+	color: var(--text-muted);
+}
+
+.mtg-games-log {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--size-2-2);
+	margin-left: auto;
+	font-size: var(--font-ui-small);
+}
+
+.mtg-games-log-icon {
+	display: flex;
+}
+
+.mtg-games-log-icon svg {
+	width: 14px;
+	height: 14px;
+}
+
+.mtg-games-empty-hint {
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
+/* Summary: the win rate, then the record, chips and the last games. */
+.mtg-games-summary {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--size-4-3) var(--size-4-6);
+	padding: var(--size-4-3);
+	border-radius: var(--radius-m);
+	background: var(--background-primary);
+}
+
+.mtg-games-rate {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	min-width: 72px;
+}
+
+.mtg-games-rate-value {
+	font-size: 2em;
+	font-weight: var(--font-bold);
+	line-height: 1.1;
+	font-variant-numeric: tabular-nums;
+}
+
+.mtg-games-rate-label {
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+}
+
+.mtg-games-facts {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: var(--size-2-3);
+	min-width: 0;
+}
+
+.mtg-games-record {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: var(--size-4-2);
+	font-variant-numeric: tabular-nums;
+}
+
+.mtg-games-count {
+	color: var(--mtg-games-tone);
+	font-size: var(--font-ui-large);
+	font-weight: var(--font-bold);
+}
+
+.mtg-games-total {
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
+.mtg-games-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--size-2-3);
+}
+
+.mtg-games-chip {
+	padding: 0 var(--size-4-2);
+	border: 1px solid var(--background-modifier-border-hover);
+	border-radius: 999px;
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+	line-height: 1.6;
+}
+
+.mtg-games-chip.is-win,
+.mtg-games-chip.is-loss {
+	border-color: rgba(var(--mtg-games-tone-rgb), 0.5);
+	background: rgba(var(--mtg-games-tone-rgb), 0.12);
+	color: var(--mtg-games-tone);
+}
+
+.mtg-games-form {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 3px;
+}
+
+.mtg-games-dot {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 18px;
+	height: 18px;
+	border-radius: 4px;
+	background: rgba(var(--mtg-games-tone-rgb), 0.18);
+	color: var(--mtg-games-tone);
+	font-size: 10px;
+	font-weight: var(--font-bold);
+}
+
+.mtg-games-section {
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-2-3);
+}
+
+/* The games and the record against each commander, as tables. */
+.mtg-games-table-scroll {
+	overflow-x: auto;
+}
+
+.mtg-games-table {
+	width: 100%;
+	margin: 0;
+	border-collapse: collapse;
+	font-size: var(--font-ui-small);
+}
+
+.mtg-games-table th,
+.mtg-games-table td {
+	padding: var(--size-2-3) var(--size-4-2);
+	border: none;
+	border-bottom: 1px solid var(--background-modifier-border);
+	text-align: left;
+	vertical-align: middle;
+}
+
+.mtg-games-table th {
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+	font-weight: var(--font-semibold);
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	white-space: nowrap;
+}
+
+.mtg-games-table tbody tr:last-child td {
+	border-bottom: none;
+}
+
+.mtg-games-table tbody tr:hover {
+	background: var(--background-modifier-hover);
+}
+
+.mtg-games-date {
+	color: var(--text-muted);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.mtg-games-table .mtg-games-number {
+	font-variant-numeric: tabular-nums;
+	text-align: right;
+}
+
+.mtg-games-badge {
+	display: inline-block;
+	width: 52px;
+	padding: 1px 0;
+	border-radius: 999px;
+	background: rgba(var(--mtg-games-tone-rgb), 0.15);
+	color: var(--mtg-games-tone);
+	font-size: var(--font-ui-smaller);
+	font-weight: var(--font-bold);
+	text-align: center;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+.mtg-games-detail {
+	display: inline-block;
+	margin: 1px var(--size-2-2) 1px 0;
+	padding: 0 var(--size-2-3);
+	border-radius: var(--radius-s);
+	background: var(--background-modifier-hover);
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+	white-space: nowrap;
+}
+
+.mtg-games-vs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--size-2-2);
+}
+
+.mtg-games-opponent {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--size-2-2);
+	padding: 1px var(--size-2-3) 1px 1px;
+	border-radius: 999px;
+	background: var(--background-primary);
+	color: var(--text-normal);
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.mtg-games-opponent:hover {
+	background: var(--background-modifier-hover);
+	color: var(--text-normal);
+}
+
+.mtg-games-avatar {
+	display: inline-block;
+	flex: none;
+	width: 20px;
+	height: 20px;
+	overflow: hidden;
+	border-radius: 50%;
+	background: var(--background-modifier-border);
+}
+
+.mtg-games-avatar img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.mtg-games-note {
+	min-width: 160px;
+}
+
+.mtg-games-note p,
+.mtg-games-reason-list ul,
+.mtg-games-notes p {
+	margin: 0;
+}
+
+.mtg-games-more {
+	align-self: flex-start;
+	font-size: var(--font-ui-small);
+}
+
+.mtg-games-opponent-record.is-win,
+.mtg-games-opponent-record.is-loss {
+	color: var(--mtg-games-tone);
+	font-weight: var(--font-semibold);
+}
+
+/* How it wins / why it loses. */
+.mtg-games-reasons {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	gap: var(--size-4-3);
+}
+
+.mtg-games-reason-column {
+	padding: var(--size-2-3) var(--size-4-3);
+	border-left: 3px solid var(--mtg-games-tone);
+	border-radius: var(--radius-s);
+	background: var(--background-primary);
+	font-size: var(--font-ui-small);
+}
+
+.mtg-games-reason-list ul {
+	padding-left: 1.2em;
+}
+
+.mtg-games-notes {
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
+.mtg-games-modal .setting-item-control .mod-cta {
+	font-weight: var(--font-bold);
+}

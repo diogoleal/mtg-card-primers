@@ -7,6 +7,7 @@
  * [[youtube:id]] and mana symbols ({B}, {T}, {2/B}…). Everything else in the note is rewritten with these.
  */
 import { parseCombo, PLAYER_TARGET_LABELS, ZONE_LABELS, type ComboCard, type Target } from './combo.ts';
+import { chronological, gameStats, joinOpponents, parseGames, shortNameMatch } from './games.ts';
 import { parseHand } from './hand.ts';
 import { MANA_SYMBOLS } from './mana-symbols.ts';
 import { findInlineSymbols } from './mana-scan.ts';
@@ -194,6 +195,8 @@ function block(language: string, source: string, lookup: ExportLookup, card: (q:
 		case 'mtg-sideboard':
 		case 'mtg-changes':
 			return swaps(source, w);
+		case 'mtg-games':
+			return games(source, w, lookup);
 		default:
 			return w.lines(source.split('\n'));
 	}
@@ -260,6 +263,31 @@ function swaps(source: string, w: Writer): string[] {
 		}
 		out.push(...w.lines(group.notes));
 	}
+	return out;
+}
+
+/** The record, then the games from the most recent. */
+function games(source: string, w: Writer, lookup: ExportLookup): string[] {
+	const g = parseGames(source);
+	if (!g.games.length) return [];
+	// As in the block: names split at a comma joined back, short names matched with the ones written in full.
+	const joined = new Map(g.games.map((game) => [game, joinOpponents(game.opponents, game.opponents.map((o) => lookup.card({ name: o })))]));
+	const full = [...joined.values()].flat().flatMap((o) => (o.card ? [o.card] : []));
+	const s = gameStats(g.games);
+	const n = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
+	const record = [n(s.wins, 'win', 'wins'), n(s.losses, 'loss', 'losses'), s.draws ? n(s.draws, 'draw', 'draws') : ''].filter(Boolean).join(', ');
+	const out = [`**${g.title ? w.text(g.title) : 'Record'}: ${record}** · ${Math.round(s.winRate * 100)}% win rate in ${n(s.games, 'game', 'games')}`];
+	const label = { win: 'Win', loss: 'Loss', draw: 'Draw' } as const;
+	for (const game of chronological(g.games).reverse()) {
+		const head = [game.date, label[game.result], ...game.details].filter(Boolean).join(' · ');
+		const opponents = joined.get(game)!.map((o) => {
+			const card = o.card ?? shortNameMatch(o.name, full);
+			return card ? `[[${card}]]` : o.name;
+		});
+		const vs = opponents.length ? ` vs ${opponents.join(', ')}` : '';
+		out.push(`* **${head}**${vs}${game.note ? ` — ${w.text(game.note)}` : ''}`);
+	}
+	if (g.notes.length) out.push('', ...w.lines(g.notes));
 	return out;
 }
 

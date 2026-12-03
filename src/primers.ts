@@ -52,6 +52,12 @@ keep
 | --- | --- |
 |  |  |
 
+## Games
+
+\`\`\`mtg-games
+// date: result vs opponents — how it won or lost
+\`\`\`
+
 ## Deck changes
 
 \`\`\`mtg-changes

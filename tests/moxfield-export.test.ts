@@ -137,3 +137,21 @@ test('a card primer: the empty mtg-card block is the note card; links are listed
 	assert.deepEqual(needs.links, ['Sol Ring', 'My deck']);
 	assert.deepEqual(needs.cards.map((q) => q.name), ['swamp']);
 });
+
+test('a game log becomes the record and a list of games', () => {
+	const note = "```mtg-games\n2026-11-21: loss vs Kinnan, Bonder Prodigy, Atraxa — mana screw\n2026-11-28: win · turn 9 vs Atraxa, Praetors' Voice, Yuriko — {B} loop\n```";
+	const exact: Record<string, string> = {
+		"Atraxa, Praetors' Voice": "Atraxa, Praetors' Voice",
+		"Praetors' Voice": "Atraxa, Praetors' Voice",
+		'Bonder Prodigy': 'Kinnan, Bonder Prodigy',
+	};
+	const lookup = { card: (q: { name: string }) => exact[q.name] ?? null, link: () => null };
+	assert.equal(
+		toMoxfield(note, lookup),
+		[
+			'**Record: 1 win, 1 loss** · 50% win rate in 2 games',
+			"* **2026-11-28 · Win · turn 9** vs [[Atraxa, Praetors' Voice]], Yuriko — {B} loop",
+			"* **2026-11-21 · Loss** vs [[Kinnan, Bonder Prodigy]], [[Atraxa, Praetors' Voice]] — mana screw",
+		].join('\n'),
+	);
+});
