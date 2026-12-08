@@ -35,6 +35,9 @@ const DECK_TEMPLATE_DESC =
 const DECKLIST_DESC =
 	'Adds a Decklist section to the default template, with an mtg-deck block that starts with the card ' +
 	'(as commander when it can be one). Custom templates can use {{decklist}} instead.';
+const TEMPLATE_NOTES_DESC =
+	'Saves the default card and deck templates as notes in Templates/ to see and edit them, ' +
+	'and uses them for the templates above that are empty.';
 const PRINTING_DESC =
 	'Which printing goes into the frontmatter and the image. "As given" uses the set/number from the line ' +
 	"(or Scryfall's default printing when only a name is given). \"Latest\" uses the most recent paper printing.";
@@ -79,6 +82,12 @@ export class MtgCardPrimersSettingTab extends PluginSettingTab {
 				name: 'Deck primer template',
 				desc: DECK_TEMPLATE_DESC,
 				control: { type: 'file', key: 'deckTemplatePath', placeholder: 'Templates/deck primer.md', filter: (f) => f.extension === 'md' },
+			},
+			{
+				name: 'Create template notes',
+				desc: TEMPLATE_NOTES_DESC,
+				aliases: ['default template', 'templates'],
+				action: () => void this.plugin.createTemplateNotes().then(() => this.update()),
 			},
 			{
 				name: 'Reference printing',
@@ -176,6 +185,16 @@ export class MtgCardPrimersSettingTab extends PluginSettingTab {
 						this.plugin.settings.deckTemplatePath = value.trim();
 						await this.plugin.saveSettings();
 					}),
+			);
+
+		new Setting(containerEl)
+			.setName('Create template notes')
+			.setDesc(TEMPLATE_NOTES_DESC)
+			.addButton((b) =>
+				b.setButtonText('Create').onClick(async () => {
+					await this.plugin.createTemplateNotes();
+					this.display();
+				}),
 			);
 
 		new Setting(containerEl)

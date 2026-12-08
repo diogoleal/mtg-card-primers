@@ -18,6 +18,7 @@ MTG Card Primers treats your Magic knowledge the way Obsidian treats everything 
 
 - [Feature Highlights](#feature-highlights)
   - [Card primers](#card-primers) ([docs](docs/primers.md))
+  - [Templates](docs/templates.md)
   - [Deck primers](#deck-primers) ([docs](docs/primers.md#deck-primers))
   - [Decklists](#decklists) ([docs](docs/decklists.md))
   - [Sideboard and deck changes](#sideboard-and-deck-changes) ([docs](docs/sideboard.md))
@@ -42,7 +43,7 @@ MTG Card Primers treats your Magic knowledge the way Obsidian treats everything 
 
 ### Card primers
 
-Run **New card primer**, pick a card, and you get a note made from your template, with the card's data saved in the frontmatter. Every printing of a card shares the same primer, so you never end up with duplicates. Find cards by name, by pasting a Moxfield line (`1 Sol Ring (C21) 263`), or by their name in another language (`Anel Solar`).
+Run **New card primer**, pick a card, and you get a note made from your template, with the card's data saved in the frontmatter. Every printing of a card shares the same primer, so you never end up with duplicates. Find cards by name, by pasting a Moxfield line (`1 Sol Ring (C21) 263`), or by their name in another language (`Anel Solar`). Change what a new primer contains with your own [template](docs/templates.md).
 
 ### Deck primers
 
@@ -113,6 +114,7 @@ Everything is a command away: open the palette (`Ctrl/Cmd+P`) and type **mtg**.
 | Command | What it does |
 |---|---|
 | **New card primer** · **New deck primer** · **Open card primer** | Create a primer, or open the one you already have |
+| **Create template notes** | The default card and deck templates as notes, to edit |
 | **Insert card block** | A card, in the edition you pick |
 | **Insert decklist** | A decklist block. Paste a list from Moxfield, select it and run the command to put it inside |
 | **Insert combo** | A combo block with its fields ready to fill in |
@@ -131,6 +133,7 @@ The block commands put the cursor where you start typing.
 > [!TIP]
 > Each feature has its own page with every option and many examples:
 > [primers and commands](docs/primers.md#commands) ·
+> [templates](docs/templates.md) ·
 > [decklists](docs/decklists.md) ·
 > [sideboard and deck changes](docs/sideboard.md) ·
 > [opening hands](docs/hands.md) ·
@@ -162,7 +165,7 @@ You can also see the listing at https://community.obsidian.md/plugins/mtg-card-p
 3. Write about the card. In any note, `[[Card name]]` links show the card on hover, and `{2}{U}` becomes mana symbols.
 4. For a deck, run **New deck primer**, pick your commander and paste the rest of the list under `Deck`.
 
-The folders and templates can be changed in **Settings → MTG Card Primers**.
+The folders and templates can be changed in **Settings → MTG Card Primers**. To change what a new primer contains, run **Create template notes** and edit the notes it makes: see [Templates](docs/templates.md).
 
 Want to see every block in one note? [example-primer.md](docs/example-primer.md) is a complete deck primer for Teysa Karlov aristocrats. Copy it into your vault to see it rendered.
 

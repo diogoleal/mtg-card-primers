@@ -11,6 +11,7 @@ All commands are in the command palette (`Ctrl/Cmd+P`):
 | **New card primer** | Opens the card search. If the card already has a primer (same `oracle_id`, any printing), that primer opens. Otherwise a new note is created in the configured folder and opened. |
 | **New deck primer** | Same search, for a commander. Creates "*Commander* Primer" in the deck primers folder from the deck template, with the decklist and a combo block that start with the commander, and opens it. |
 | **Open card primer** | Same search. Opens the existing primer, or asks whether to create one. |
+| **Create template notes** | Saves the default card and deck [templates](templates.md) as notes in `Templates/` to edit, and uses them for the template settings that are empty. |
 | **Insert card text** | Inserts the card's text as a blockquote. |
 | **Insert card art (illustration only)** | Inserts the illustration of the edition you pick. |
 | **Insert full card image (choose edition)** | Inserts the whole card image of the edition you pick. |
@@ -88,7 +89,7 @@ tags: [mtg/primer]
 ---
 ```
 
-The body comes from the template. The default template has these sections: Summary, How to play, Synergies, Combos, Pitfalls / interactions, Decks I use it in, and Decklist.
+The body comes from the template. The default template has these sections: Summary, How to play, Synergies, Combos, Pitfalls / interactions, Decks I use it in, and Decklist. [Templates](templates.md) shows it in full, with every placeholder and how to use your own.
 
 The Combos section has an `mtg-combo` block with the card on the battlefield and the other fields empty, ready to fill in (see [`mtg-combo` block](combos.md)). In a custom template, put `{{combo}}` where you want it.
 
@@ -109,7 +110,7 @@ Turn off **Decklist in new primers** in the settings to leave it out. In a custo
 
 **New deck primer** asks for a commander and creates `MTG/Decks/<Commander> Primer.md`. Its frontmatter names the commander (`mtg_commander`, `mtg_color_identity`, tag `mtg/deck-primer`) but has no `mtg_oracle_id`, so it never replaces the commander's card primer.
 
-The default deck template has: a summary quote, Decklist (the commander under `Commander`, an empty `Deck` to paste the 99 into), How the deck wins, Combos (a starting `mtg-combo` block), Tutors, Mulligan and opening hand (a starting [`mtg-hand`](hands.md) block), What shuts the deck down (a table to fill), and Deck changes (an empty [`mtg-changes`](sideboard.md) block). Set your own in **Deck primer template**; it takes the same placeholders as the card template.
+The default deck template has: a summary quote, Decklist (the commander under `Commander`, an empty `Deck` to paste the 99 into), How the deck wins, Combos (a starting `mtg-combo` block), Tutors, Mulligan and opening hand (a starting [`mtg-hand`](hands.md) block), What shuts the deck down (a table to fill), Games (an empty [`mtg-games`](games.md) block) and Deck changes (an empty [`mtg-changes`](sideboard.md) block). Set your own in **Deck primer template**; it takes the same placeholders as the card template. See [Templates](templates.md).
 
 ## `mtg-card` block
 
@@ -136,6 +137,7 @@ The card line can also be a name in another language (`Anel Solar`).
 - **Template:** path of a note. Supports `{{name}}`, `{{front_name}}`, `{{oracle_id}}`, `{{decklist}}` (the starting `mtg-deck` block) and `{{combo}}` (the starting `mtg-combo` block). The template's own frontmatter is dropped.
 - **Decklist in new primers** (on by default): adds the Decklist section to the default template.
 - **Deck primers folder** (default `MTG/Decks`) and **Deck primer template**: where *New deck primer* creates notes and which template it uses (empty = the default deck template).
+- **Create template notes:** the same as the command. See [Templates](templates.md).
 - **Hover popup** (on by default).
 - **Mana symbols** (on by default): turns all the symbols above on or off (mana, loyalty, level, set and bracket). Notes already open in reading view update when reopened.
 - **Reference printing:** the printing saved in new primers and listed first in the edition picker.

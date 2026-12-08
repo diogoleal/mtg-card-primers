@@ -11,7 +11,7 @@ import { removeRarityGradients } from './svg';
 import { manaLivePreview } from './mana-editor';
 import { CardSuggestModal, confirm, PrintSuggestModal, SymbolSuggestModal } from './modal';
 import { parseMoxfieldLine, type CardQuery } from './moxfield';
-import { createDeckPrimer, createPrimer, findPrimerByOracleId } from './primers';
+import { createDeckPrimer, createPrimer, createTemplateNotes, findPrimerByOracleId } from './primers';
 import { ScryfallClient } from './scryfall';
 import { renderSwapBlock, SWAP_BLOCKS } from './swap-view';
 import { renderHandBlock } from './hand-view';
@@ -47,6 +47,12 @@ export default class MtgCardPrimersPlugin extends Plugin {
 					new Notice(`Deck primer created: ${file.basename}`);
 					await this.openFile(file);
 				}),
+		});
+
+		this.addCommand({
+			id: 'create-template-notes',
+			name: 'Create template notes (default card and deck templates)',
+			callback: () => this.createTemplateNotes(),
 		});
 
 		this.addCommand({
@@ -384,6 +390,20 @@ export default class MtgCardPrimersPlugin extends Plugin {
 		const docs = new Set<Document>([this.app.workspace.containerEl.ownerDocument]);
 		this.app.workspace.iterateAllLeaves((leaf) => docs.add(leaf.view.containerEl.ownerDocument));
 		return [...docs];
+	}
+
+	/** The default templates as notes in Templates/, used from now on by the template settings left empty. */
+	async createTemplateNotes(): Promise<void> {
+		try {
+			const { card, created, linked } = await createTemplateNotes(this.app, this.settings);
+			if (linked) await this.saveSettings();
+			const made = created ? `${created} template note${created > 1 ? 's' : ''} created` : 'The template notes already exist';
+			const used = linked ? '; new primers now use them' : '';
+			new Notice(`${made} in ${card.parent?.path ?? 'Templates'}${used}.`);
+			await this.openFile(card);
+		} catch (e) {
+			new Notice(`Could not create the template notes: ${e instanceof Error ? e.message : String(e)}`);
+		}
 	}
 
 	private async openFile(file: TFile) {

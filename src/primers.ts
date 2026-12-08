@@ -72,6 +72,45 @@ const DECKLIST_SECTION = `
 {{decklist}}
 `;
 
+/** Where "Create template notes" puts the default templates. */
+export const TEMPLATE_NOTES = { card: 'Templates/MTG card primer.md', deck: 'Templates/MTG deck primer.md' };
+
+/** The default templates, as the plugin uses them with these settings (the card template with or without its Decklist). */
+export function defaultTemplates(settings: Pick<MtgCardPrimersSettings, 'primerDecklist'>): { card: string; deck: string } {
+	return { card: settings.primerDecklist ? DEFAULT_TEMPLATE + DECKLIST_SECTION : DEFAULT_TEMPLATE, deck: DEFAULT_DECK_TEMPLATE };
+}
+
+/**
+ * Writes the default templates as notes to edit, and points the template settings that are empty at them.
+ * A note that already exists is kept as it is, and a template setting already in use is not changed.
+ */
+export async function createTemplateNotes(
+	app: App,
+	settings: MtgCardPrimersSettings,
+): Promise<{ card: TFile; deck: TFile; created: number; linked: number }> {
+	const texts = defaultTemplates(settings);
+	let created = 0;
+	const note = async (path: string, text: string): Promise<TFile> => {
+		const existing = app.vault.getFileByPath(path);
+		if (existing) return existing;
+		await ensureFolder(app, path.slice(0, path.lastIndexOf('/')));
+		created++;
+		return app.vault.create(path, text);
+	};
+	const card = await note(TEMPLATE_NOTES.card, texts.card);
+	const deck = await note(TEMPLATE_NOTES.deck, texts.deck);
+	let linked = 0;
+	if (!settings.templatePath) {
+		settings.templatePath = card.path;
+		linked++;
+	}
+	if (!settings.deckTemplatePath) {
+		settings.deckTemplatePath = deck.path;
+		linked++;
+	}
+	return { card, deck, created, linked };
+}
+
 type Frontmatter = Record<string, unknown> | undefined;
 
 function frontmatterOf(app: App, file: TFile): Frontmatter {
