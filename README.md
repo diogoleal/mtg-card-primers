@@ -114,7 +114,7 @@ Everything is a command away: open the palette (`Ctrl/Cmd+P`) and type **mtg**.
 | Command | What it does |
 |---|---|
 | **New card primer** · **New deck primer** · **Open card primer** | Create a primer, or open the one you already have |
-| **Create template notes** | The default card and deck templates as notes, to edit |
+| **Create template note** | A card or deck template as a note to edit: the default one or a full one with every feature |
 | **Insert card block** | A card, in the edition you pick |
 | **Insert decklist** | A decklist block. Paste a list from Moxfield, select it and run the command to put it inside |
 | **Insert combo** | A combo block with its fields ready to fill in |
@@ -165,7 +165,7 @@ You can also see the listing at https://community.obsidian.md/plugins/mtg-card-p
 3. Write about the card. In any note, `[[Card name]]` links show the card on hover, and `{2}{U}` becomes mana symbols.
 4. For a deck, run **New deck primer**, pick your commander and paste the rest of the list under `Deck`.
 
-The folders and templates can be changed in **Settings → MTG Card Primers**. To change what a new primer contains, run **Create template notes** and edit the notes it makes: see [Templates](docs/templates.md).
+The folders and templates can be changed in **Settings → MTG Card Primers**. To change what a new primer contains, run **Create template note**, pick the default or the full template, and edit the note it makes: see [Templates](docs/templates.md).
 
 Want to see every block in one note? [example-primer.md](docs/example-primer.md) is a complete deck primer for Teysa Karlov aristocrats. Copy it into your vault to see it rendered.
 

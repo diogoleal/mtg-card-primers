@@ -25,6 +25,10 @@ Then, in Obsidian, go to **Settings → Community plugins**, reload the list, an
 
 For development, `npm run dev` rebuilds on every change. You can pair it with the *Hot Reload* plugin.
 
+## Templates
+
+The note templates live in [`templates/`](../templates) as plain Markdown. esbuild bundles them into `main.js` as text (the `.md` loader in `esbuild.config.mjs`), so there is nothing extra to copy. The default ones are used when no template is set; all of them are offered by **Create template note**. To add one, put the file in `templates/` and list it in `TEMPLATES` in `src/primers.ts`. See [Templates](templates.md).
+
 ## How the plugin uses Scryfall
 
 - Every request goes through Obsidian's `requestUrl` with `User-Agent: MtgCardPrimers/<version>` and `Accept: application/json`.
@@ -58,6 +62,7 @@ Unit tests (`node:test`, no dependencies) cover:
 - link path cleanup
 - the symbol scanner (mana, loyalty, level, set and bracket symbols)
 - the Markdown built by the insert commands
+- the templates in `templates/` (known placeholders, closed comments, blocks that parse)
 - the Moxfield export (links, symbols, callouts, tables and each block)
 - the code blocks the block commands write (`Insert decklist`, `Insert opening hand`…) and where they put the cursor
 

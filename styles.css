@@ -2272,7 +2272,8 @@ img.mtg-mana.mtg-mana-glyph {
 	font-size: var(--font-ui-small);
 }
 
-.mtg-symbol-suggestion-desc {
+.mtg-symbol-suggestion-desc,
+.mtg-template-suggestion-desc {
 	color: var(--text-muted);
 	font-size: var(--font-ui-small);
 }

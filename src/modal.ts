@@ -6,6 +6,7 @@ import { RARITY_NAMES, setSymbolValue } from './insert';
 import { appendManaText, appendSetSymbol } from './mana';
 import { languageName } from './localized';
 import { looksLikeMoxfieldLine, parseMoxfieldLine, type CardQuery } from './moxfield';
+import { TEMPLATES, type TemplateInfo } from './primers';
 import type { ScryfallClient } from './scryfall';
 
 interface Suggestion {
@@ -205,5 +206,33 @@ export class SymbolSuggestModal extends FuzzySuggestModal<readonly [string, stri
 
 	onChooseItem([token]: readonly [string, string]): void {
 		this.onPick(token);
+	}
+}
+
+/** Picks one of the plugin's templates for "Create template note". */
+export class TemplateSuggestModal extends FuzzySuggestModal<TemplateInfo> {
+	constructor(
+		app: App,
+		private onPick: (template: TemplateInfo) => void,
+	) {
+		super(app);
+		this.setPlaceholder('Template: card or deck, default or full');
+	}
+
+	getItems(): TemplateInfo[] {
+		return TEMPLATES;
+	}
+
+	getItemText(template: TemplateInfo): string {
+		return `${template.name} ${template.description}`;
+	}
+
+	renderSuggestion({ item }: FuzzyMatch<TemplateInfo>, el: HTMLElement): void {
+		el.createDiv({ text: item.name });
+		el.createDiv({ cls: 'mtg-template-suggestion-desc', text: item.description });
+	}
+
+	onChooseItem(template: TemplateInfo): void {
+		this.onPick(template);
 	}
 }

@@ -5,65 +5,16 @@ import { primerDecklist } from './decklist';
 import { frontFaceName } from './moxfield';
 import { sanitizeFileName } from './sanitize';
 import type { MtgCardPrimersSettings } from './settings';
+import cardPrimer from '../templates/card-primer.md';
+import cardPrimerFull from '../templates/card-primer-full.md';
+import deckPrimer from '../templates/deck-primer.md';
+import deckPrimerFull from '../templates/deck-primer-full.md';
 
-export const DEFAULT_TEMPLATE = `\`\`\`mtg-card
-\`\`\`
+/** Body of a new card primer, unless the settings name a template (templates/card-primer.md). */
+export const DEFAULT_TEMPLATE = cardPrimer;
 
-## Summary
-
-## How to play
-
-## Synergies
-
-## Combos
-
-{{combo}}
-
-## Pitfalls / interactions
-
-## Decks I use it in
-`;
-
-/** Body of a new deck primer ("New deck primer"), unless the settings name a deck template. */
-export const DEFAULT_DECK_TEMPLATE = `> How the deck wins, in a few lines. Key pieces: …
-
-## Decklist
-
-{{decklist}}
-
-## How the deck wins
-
-## Combos
-
-{{combo}}
-
-## Tutors
-
-## Mulligan and opening hand
-
-\`\`\`mtg-hand
-keep
-// The seven cards, one per line, then why: and the reason
-\`\`\`
-
-## What shuts the deck down
-
-| Card | Effect |
-| --- | --- |
-|  |  |
-
-## Games
-
-\`\`\`mtg-games
-// date: result vs opponents — how it won or lost
-\`\`\`
-
-## Deck changes
-
-\`\`\`mtg-changes
-// Out -> In — why
-\`\`\`
-`;
+/** Body of a new deck primer ("New deck primer"), unless the settings name a deck template (templates/deck-primer.md). */
+export const DEFAULT_DECK_TEMPLATE = deckPrimer;
 
 /** Added to the default template when "Decklist in new primers" is on. */
 const DECKLIST_SECTION = `
@@ -73,11 +24,55 @@ const DECKLIST_SECTION = `
 `;
 
 /** Where "Create template notes" puts the default templates. */
-export const TEMPLATE_NOTES = { card: 'Templates/MTG card primer.md', deck: 'Templates/MTG deck primer.md' };
+const TEMPLATES_FOLDER = 'Templates';
+export const TEMPLATE_NOTES = { card: `${TEMPLATES_FOLDER}/MTG card primer.md`, deck: `${TEMPLATES_FOLDER}/MTG deck primer.md` };
 
 /** The default templates, as the plugin uses them with these settings (the card template with or without its Decklist). */
 export function defaultTemplates(settings: Pick<MtgCardPrimersSettings, 'primerDecklist'>): { card: string; deck: string } {
 	return { card: settings.primerDecklist ? DEFAULT_TEMPLATE + DECKLIST_SECTION : DEFAULT_TEMPLATE, deck: DEFAULT_DECK_TEMPLATE };
+}
+
+/** A template the plugin ships (the files in templates/), for "Create template note". */
+export interface TemplateInfo {
+	/** The note's name in Templates/. */
+	name: string;
+	kind: 'card' | 'deck';
+	description: string;
+	/** The note's text; the default card template has its Decklist only while "Decklist in new primers" is on. */
+	text: (settings: Pick<MtgCardPrimersSettings, 'primerDecklist'>) => string;
+}
+
+/** Every template the plugin ships, default ones first. */
+export const TEMPLATES: TemplateInfo[] = [
+	{ name: 'MTG card primer', kind: 'card', description: 'The default card template: the sections, a combo and a decklist.', text: (s) => defaultTemplates(s).card },
+	{
+		name: 'MTG card primer (full)',
+		kind: 'card',
+		description: 'Every feature for a card: summary, how to play, synergies, combos, hate, an opening hand, shared decks and changes.',
+		text: () => cardPrimerFull,
+	},
+	{ name: 'MTG deck primer', kind: 'deck', description: 'The default deck template: decklist, combos, a hand, games and changes.', text: () => deckPrimer },
+	{
+		name: 'MTG deck primer (full)',
+		kind: 'deck',
+		description: 'Every feature for a deck: commander, payoffs, tutors, two hands, sideboard, games, changes, candidates and shared cards.',
+		text: () => deckPrimerFull,
+	},
+];
+
+/**
+ * Saves one of the plugin's templates as a new note in Templates/ ("Name.md", then "Name 2.md"...),
+ * and points the card or deck template setting at it if that setting is empty.
+ */
+export async function createTemplate(app: App, settings: MtgCardPrimersSettings, template: TemplateInfo): Promise<{ file: TFile; linked: boolean }> {
+	await ensureFolder(app, TEMPLATES_FOLDER);
+	let path = normalizePath(`${TEMPLATES_FOLDER}/${template.name}.md`);
+	for (let i = 2; app.vault.getAbstractFileByPath(path); i++) path = normalizePath(`${TEMPLATES_FOLDER}/${template.name} ${i}.md`);
+	const file = await app.vault.create(path, template.text(settings));
+	const key = template.kind === 'card' ? 'templatePath' : 'deckTemplatePath';
+	const linked = !settings[key];
+	if (linked) settings[key] = file.path;
+	return { file, linked };
 }
 
 /**

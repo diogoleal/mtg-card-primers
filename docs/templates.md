@@ -4,88 +4,22 @@
 
 ## Quick start
 
-Run **Create template notes** from the command palette, or click **Create** next to it in **Settings → MTG Card Primers**. It saves the two default templates as notes you can edit:
+Run **Create template note** from the command palette and pick a template:
 
-- `Templates/MTG card primer.md`, for **New card primer**
-- `Templates/MTG deck primer.md`, for **New deck primer**
+| Template | For | What it has |
+|---|---|---|
+| [MTG card primer](../templates/card-primer.md) | **New card primer** | The default: Summary, How to play, Synergies, Combos, Pitfalls / interactions, Decks I use it in, and Decklist (while **Decklist in new primers** is on) |
+| [MTG card primer (full)](../templates/card-primer-full.md) | **New card primer** | Every feature for a card: the card, a summary callout, how to play, a synergies table, combos, hate with answers, an opening hand, the decks that share it and the cards it replaced |
+| [MTG deck primer](../templates/deck-primer.md) | **New deck primer** | The default: Decklist, How the deck wins, Combos, Tutors, an opening hand, What shuts the deck down, Games and Deck changes |
+| [MTG deck primer (full)](../templates/deck-primer-full.md) | **New deck primer** | Every feature for a deck: the commander, colours and bracket, the plan, payoffs, value plays, combos, tutors, a hand to keep and one to send back, hate with answers, a sideboard by table, games, changes, candidates and shared cards |
 
-A template setting that is empty is pointed at its new note, so from then on new primers use the note. Edit it, and the next primer follows your changes. The command never overwrites anything: a note that already exists stays as it is, and a template setting you already filled in is not changed.
+The command saves the template as a new note in `Templates/` and opens it. It never overwrites anything: if the note already exists, the new one is numbered (`MTG deck primer (full) 2.md`). If **Template** (card) or **Deck primer template** (deck) is empty, it is pointed at the new note, so from then on new primers use it. Otherwise, pick the note in that setting.
 
-## The default card template
+To save both default templates at once, click **Create** next to **Create template notes** in **Settings → MTG Card Primers**. It makes `Templates/MTG card primer.md` and `Templates/MTG deck primer.md`, keeps a note that already exists as it is, and fills the template settings that are empty.
 
-Used by **New card primer** when **Template** is empty. The Decklist section at the end is only added while **Decklist in new primers** is on.
+The templates are the files in [`templates/`](../templates) in the plugin's repository; the default ones are what the plugin uses when no template is set. In the full templates, lines between `%%` are Obsidian comments that explain each section: they are not shown and not exported to Moxfield. Lines starting with `//` inside the blocks are comments too. See [opening hands](hands.md), [games](games.md), [deck changes and sideboards](sideboard.md) and [shared cards](shared.md). For a deck primer with every section filled in, see the [example primer](example-primer.md).
 
-````markdown
-```mtg-card
-```
-
-## Summary
-
-## How to play
-
-## Synergies
-
-## Combos
-
-{{combo}}
-
-## Pitfalls / interactions
-
-## Decks I use it in
-
-## Decklist
-
-{{decklist}}
-````
-
-The empty `mtg-card` block shows the card from the note's frontmatter (see [`mtg-card` block](primers.md#mtg-card-block)).
-
-## The default deck template
-
-Used by **New deck primer** when **Deck primer template** is empty.
-
-````markdown
-> How the deck wins, in a few lines. Key pieces: …
-
-## Decklist
-
-{{decklist}}
-
-## How the deck wins
-
-## Combos
-
-{{combo}}
-
-## Tutors
-
-## Mulligan and opening hand
-
-```mtg-hand
-keep
-// The seven cards, one per line, then why: and the reason
-```
-
-## What shuts the deck down
-
-| Card | Effect |
-| --- | --- |
-|  |  |
-
-## Games
-
-```mtg-games
-// date: result vs opponents — how it won or lost
-```
-
-## Deck changes
-
-```mtg-changes
-// Out -> In — why
-```
-````
-
-Lines starting with `//` inside the blocks are comments: they explain what to write and are not shown. See [opening hands](hands.md), [games](games.md) and [deck changes](sideboard.md). For a deck primer with every section filled in, see the [example primer](example-primer.md).
+The empty `mtg-card` block at the top of the card templates shows the card from the note's frontmatter (see [`mtg-card` block](primers.md#mtg-card-block)).
 
 ## Placeholders
 
@@ -137,7 +71,7 @@ Use the frontmatter with Dataview or Bases, for example to list every primer of 
 
 ## Using a template of your own
 
-1. Create a note, for example `Templates/My card primer.md`, or start from the notes made by **Create template notes**.
+1. Create a note, for example `Templates/My card primer.md`, or start from one made by **Create template note**.
 2. Write the sections you want, with the placeholders where the card's data goes. Any Markdown works, including the plugin's blocks, callouts and symbols (`{2}{B}`, `[+1]`, `[BRACKET 3]`).
 3. In **Settings → MTG Card Primers**, pick the note in **Template** (card primers) or **Deck primer template** (deck primers).
 4. Run **New card primer** or **New deck primer**.

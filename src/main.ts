@@ -9,9 +9,9 @@ import { cardImageMarkdown, cardTextMarkdown, setSymbolToken } from './insert';
 import { configureSetLookup, replaceManaInElement } from './mana';
 import { removeRarityGradients } from './svg';
 import { manaLivePreview } from './mana-editor';
-import { CardSuggestModal, confirm, PrintSuggestModal, SymbolSuggestModal } from './modal';
+import { CardSuggestModal, confirm, PrintSuggestModal, SymbolSuggestModal, TemplateSuggestModal } from './modal';
 import { parseMoxfieldLine, type CardQuery } from './moxfield';
-import { createDeckPrimer, createPrimer, createTemplateNotes, findPrimerByOracleId } from './primers';
+import { createDeckPrimer, createPrimer, createTemplate, createTemplateNotes, findPrimerByOracleId, type TemplateInfo } from './primers';
 import { ScryfallClient } from './scryfall';
 import { renderSwapBlock, SWAP_BLOCKS } from './swap-view';
 import { renderHandBlock } from './hand-view';
@@ -50,9 +50,9 @@ export default class MtgCardPrimersPlugin extends Plugin {
 		});
 
 		this.addCommand({
-			id: 'create-template-notes',
-			name: 'Create template notes (default card and deck templates)',
-			callback: () => this.createTemplateNotes(),
+			id: 'create-template',
+			name: 'Create template note',
+			callback: () => new TemplateSuggestModal(this.app, (t) => void this.createTemplate(t)).open(),
 		});
 
 		this.addCommand({
@@ -390,6 +390,20 @@ export default class MtgCardPrimersPlugin extends Plugin {
 		const docs = new Set<Document>([this.app.workspace.containerEl.ownerDocument]);
 		this.app.workspace.iterateAllLeaves((leaf) => docs.add(leaf.view.containerEl.ownerDocument));
 		return [...docs];
+	}
+
+	/** One of the plugin's templates as a new note in Templates/, used by its template setting if that one is empty. */
+	async createTemplate(template: TemplateInfo): Promise<void> {
+		try {
+			const { file, linked } = await createTemplate(this.app, this.settings, template);
+			if (linked) await this.saveSettings();
+			const setting = template.kind === 'card' ? 'Template' : 'Deck primer template';
+			const used = linked ? `; new ${template.kind} primers now use it` : `. To use it, pick it in "${setting}" in the settings`;
+			new Notice(`Template created: ${file.path}${used}.`);
+			await this.openFile(file);
+		} catch (e) {
+			new Notice(`Could not create the template: ${e instanceof Error ? e.message : String(e)}`);
+		}
 	}
 
 	/** The default templates as notes in Templates/, used from now on by the template settings left empty. */

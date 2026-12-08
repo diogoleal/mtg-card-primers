@@ -11,7 +11,7 @@ All commands are in the command palette (`Ctrl/Cmd+P`):
 | **New card primer** | Opens the card search. If the card already has a primer (same `oracle_id`, any printing), that primer opens. Otherwise a new note is created in the configured folder and opened. |
 | **New deck primer** | Same search, for a commander. Creates "*Commander* Primer" in the deck primers folder from the deck template, with the decklist and a combo block that start with the commander, and opens it. |
 | **Open card primer** | Same search. Opens the existing primer, or asks whether to create one. |
-| **Create template notes** | Saves the default card and deck [templates](templates.md) as notes in `Templates/` to edit, and uses them for the template settings that are empty. |
+| **Create template note** | Saves a card or deck [template](templates.md) as a note in `Templates/` to edit: the default one, or a full one with every feature. A template setting that is empty is pointed at it. |
 | **Insert card text** | Inserts the card's text as a blockquote. |
 | **Insert card art (illustration only)** | Inserts the illustration of the edition you pick. |
 | **Insert full card image (choose edition)** | Inserts the whole card image of the edition you pick. |
@@ -137,7 +137,7 @@ The card line can also be a name in another language (`Anel Solar`).
 - **Template:** path of a note. Supports `{{name}}`, `{{front_name}}`, `{{oracle_id}}`, `{{decklist}}` (the starting `mtg-deck` block) and `{{combo}}` (the starting `mtg-combo` block). The template's own frontmatter is dropped.
 - **Decklist in new primers** (on by default): adds the Decklist section to the default template.
 - **Deck primers folder** (default `MTG/Decks`) and **Deck primer template**: where *New deck primer* creates notes and which template it uses (empty = the default deck template).
-- **Create template notes:** the same as the command. See [Templates](templates.md).
+- **Create template notes:** saves both default templates as notes in `Templates/` and uses them for the template settings that are empty. See [Templates](templates.md).
 - **Hover popup** (on by default).
 - **Mana symbols** (on by default): turns all the symbols above on or off (mana, loyalty, level, set and bracket). Notes already open in reading view update when reopened.
 - **Reference printing:** the printing saved in new primers and listed first in the edition picker.
