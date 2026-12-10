@@ -137,6 +137,8 @@ The card line can also be a name in another language (`Anel Solar`).
 - **Template:** path of a note. Supports `{{name}}`, `{{front_name}}`, `{{oracle_id}}`, `{{decklist}}` (the starting `mtg-deck` block) and `{{combo}}` (the starting `mtg-combo` block). The template's own frontmatter is dropped.
 - **Decklist in new primers** (on by default): adds the Decklist section to the default template.
 - **Deck primers folder** (default `MTG/Decks`) and **Deck primer template**: where *New deck primer* creates notes and which template it uses (empty = the default deck template).
+
+The plugin finds your primers only in these two folders and their subfolders: the card primer to open instead of making a duplicate, the primer behind a hovered link or an `mtg-card` block without a connection, and the deck note of a commander in `mtg-shared`. Card and deck primers can be in either folder. A primer moved somewhere else is not found (a `[[link]]` to it still works), so move it back or change the folder settings.
 - **Create template notes:** saves both default templates as notes in `Templates/` and uses them for the template settings that are empty. See [Templates](templates.md).
 - **Hover popup** (on by default).
 - **Mana symbols** (on by default): turns all the symbols above on or off (mana, loyalty, level, set and bracket). Notes already open in reading view update when reopened.

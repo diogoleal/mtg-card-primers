@@ -308,7 +308,7 @@ export default class MtgCardPrimersPlugin extends Plugin {
 	private async openOrCreate(query: CardQuery, askBeforeCreate: boolean): Promise<void> {
 		const card = await this.resolveCard(query);
 
-		const existing = findPrimerByOracleId(this.app, card.oracleId);
+		const existing = findPrimerByOracleId(this.app, this.settings, card.oracleId);
 		if (existing) {
 			if (!askBeforeCreate) new Notice(`A primer for ${card.name} already exists. Opening it.`);
 			await this.openFile(existing);
@@ -337,7 +337,7 @@ export default class MtgCardPrimersPlugin extends Plugin {
 	async openPrimer(card: ScryfallCard, where: 'panel' | 'tab'): Promise<void> {
 		try {
 			const info = toCardInfo(card);
-			let file = findPrimerByOracleId(this.app, info.oracleId);
+			let file = findPrimerByOracleId(this.app, this.settings, info.oracleId);
 			if (!file) {
 				file = await createPrimer(this.app, this.settings, info);
 				new Notice(`Primer created: ${file.basename}`);

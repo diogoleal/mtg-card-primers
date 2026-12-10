@@ -132,7 +132,7 @@ export class CardHoverPopup {
 
 		// Resolved link: only primers get a popup.
 		// Unresolved link: a primer with that card name may still exist under another file name.
-		const primer = dest ?? findPrimerByName(app, linkpath);
+		const primer = dest ?? findPrimerByName(app, this.plugin.settings, linkpath);
 		if (primer) {
 			const fm = app.metadataCache.getFileCache(primer)?.frontmatter;
 			const saved = fm ? cardInfoFromFrontmatter(fm) : null;

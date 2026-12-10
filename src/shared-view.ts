@@ -1,10 +1,11 @@
-import { MarkdownRenderChild, MarkdownRenderer, setIcon, TFile, type App, type MarkdownPostProcessorContext } from 'obsidian';
+import { MarkdownRenderChild, MarkdownRenderer, setIcon, TFile, type MarkdownPostProcessorContext } from 'obsidian';
 import type { ScryfallCard } from './card';
 import { editBlock } from './deck';
 import type MtgCardPrimersPlugin from './main';
 import { replaceManaInElement } from './mana';
 import type { CardQuery } from './moxfield';
 import { moveSharedCard, parseShared, setSharedView, type SharedCard, type SharedDeck, type SharedView } from './shared';
+import { pluginNotes } from './primers';
 import { openCard } from './swap-view';
 
 interface Context {
@@ -54,7 +55,7 @@ export async function renderSharedBlock(
 	};
 
 	// The card and each deck's commander, looked up together.
-	const decks = shared.cards.flatMap((c) => c.decks.map((d) => ({ deck: d, ...deckTarget(plugin.app, d, ctx.sourcePath) })));
+	const decks = shared.cards.flatMap((c) => c.decks.map((d) => ({ deck: d, ...deckTarget(plugin, d, ctx.sourcePath) })));
 	const lookups: { key: object; query: CardQuery }[] = [
 		...shared.cards.map((c) => ({ key: c, query: c.card.query })),
 		...decks.map((d) => ({ key: d.deck, query: { name: d.commander } })),
@@ -273,15 +274,16 @@ function appendImage(parent: HTMLElement, card: ScryfallCard | null, size: 'norm
 
 /**
  * The note of a deck and the commander whose art stands for it:
- * a [[link]] to a deck primer, a note whose mtg_commander is the deck's name, or just the name.
+ * a [[link]] to a deck primer, a note in the plugin's folders whose mtg_commander is the deck's name, or just the name.
  */
-function deckTarget(app: App, deck: SharedDeck, sourcePath: string): { note: TFile | null; commander: string } {
+function deckTarget(plugin: MtgCardPrimersPlugin, deck: SharedDeck, sourcePath: string): { note: TFile | null; commander: string } {
+	const { app } = plugin;
 	let note: TFile | null = null;
 	if (deck.link) note = app.metadataCache.getFirstLinkpathDest(deck.link, sourcePath);
 	if (!note) {
 		const wanted = fold(deck.name);
 		note =
-			app.vault.getMarkdownFiles().find((f) => {
+			pluginNotes(app, plugin.settings).find((f) => {
 				const commander: unknown = app.metadataCache.getFileCache(f)?.frontmatter?.['mtg_commander'];
 				return typeof commander === 'string' && fold(commander) === wanted;
 			}) ?? null;

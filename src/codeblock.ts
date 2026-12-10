@@ -95,7 +95,7 @@ async function loadByLine(plugin: MtgCardPrimersPlugin, input: string): Promise<
 	try {
 		return { online: toCardInfo(await plugin.scryfall.resolve(query)) };
 	} catch (e) {
-		const primer = findPrimerByName(plugin.app, query.name);
+		const primer = findPrimerByName(plugin.app, plugin.settings, query.name);
 		const fm = primer ? plugin.app.metadataCache.getFileCache(primer)?.frontmatter : undefined;
 		const saved = fm ? cardInfoFromFrontmatter(fm) : null;
 		if (saved) return { fallback: saved, error: message(e) };

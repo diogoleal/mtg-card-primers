@@ -1,4 +1,4 @@
-import { App, normalizePath, stringifyYaml, TFile } from 'obsidian';
+import { App, normalizePath, stringifyYaml, TFile, Vault } from 'obsidian';
 import type { CardInfo } from './card';
 import { starterCombo } from './combo';
 import { primerDecklist } from './decklist';
@@ -112,20 +112,36 @@ function frontmatterOf(app: App, file: TFile): Frontmatter {
 	return app.metadataCache.getFileCache(file)?.frontmatter;
 }
 
-/** Finds the primer with this oracle_id using only the metadata cache. */
-export function findPrimerByOracleId(app: App, oracleId: string): TFile | null {
+/**
+ * The notes the plugin looks through: the Markdown files in the primers folder and the deck primers folder,
+ * with their subfolders. Notes elsewhere in the vault are never listed.
+ */
+export function pluginNotes(app: App, settings: Pick<MtgCardPrimersSettings, 'folder' | 'deckFolder'>): TFile[] {
+	const notes = new Map<string, TFile>();
+	for (const path of [settings.folder, settings.deckFolder]) {
+		const folder = !path || normalizePath(path) === '/' ? app.vault.getRoot() : app.vault.getFolderByPath(normalizePath(path));
+		if (!folder) continue;
+		Vault.recurseChildren(folder, (f) => {
+			if (f instanceof TFile && f.extension === 'md') notes.set(f.path, f);
+		});
+	}
+	return [...notes.values()];
+}
+
+/** Finds the primer with this oracle_id in the plugin's folders, using only the metadata cache. */
+export function findPrimerByOracleId(app: App, settings: MtgCardPrimersSettings, oracleId: string): TFile | null {
 	const wanted = oracleId.toLowerCase();
-	for (const file of app.vault.getMarkdownFiles()) {
+	for (const file of pluginNotes(app, settings)) {
 		const id = frontmatterOf(app, file)?.['mtg_oracle_id'];
 		if (typeof id === 'string' && id.toLowerCase() === wanted) return file;
 	}
 	return null;
 }
 
-/** Offline helper: finds a primer by card name (full or front face), case-insensitive. */
-export function findPrimerByName(app: App, name: string): TFile | null {
+/** Offline helper: finds a primer in the plugin's folders by card name (full or front face), case-insensitive. */
+export function findPrimerByName(app: App, settings: MtgCardPrimersSettings, name: string): TFile | null {
 	const wanted = frontFaceName(name).toLowerCase();
-	for (const file of app.vault.getMarkdownFiles()) {
+	for (const file of pluginNotes(app, settings)) {
 		const n = frontmatterOf(app, file)?.['mtg_name'];
 		if (typeof n === 'string' && frontFaceName(n).toLowerCase() === wanted) return file;
 	}
