@@ -49,6 +49,10 @@ Run **New card primer**, pick a card, and you get a note made from your template
 
 **New deck primer** asks for a commander and creates a note ready to fill in: the decklist, how the deck wins, combos, tutors, the opening hands to keep or mulligan, what shuts it down and a log of the changes you make.
 
+For every section at once, start from the full deck template (**Create template note**). This is a deck primer made with it, with the commander, the decklist with its combo pieces marked, and the deck's combos:
+
+![A deck primer made with the full template: the summary with the bracket, the commander, and the decklist with its combos](https://raw.githubusercontent.com/diogoleal/mtg-card-primers/main/docs/images/deck-primer-full.png)
+
 ### Decklists
 
 Paste a list from Moxfield, Arena or MTGO into an `mtg-deck` block and see it as a text list, stacks of cards or a grid of whole cards, sorted by type, name, mana value or colour. Pick the edition of each card, mark your foils, see which cards belong to the combos in the note, and click a card to open its primer in the side panel while the deck stays in view.
