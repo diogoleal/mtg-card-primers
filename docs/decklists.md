@@ -71,6 +71,15 @@ Two actions write into the block's text, so the note opens the same way next tim
 
 If the block can't be located safely (for example inside a callout, or the note was edited meanwhile), the view changes only on screen, and a notice shows the line to change by hand.
 
+**Combos**
+
+When the note has [`mtg-combo` blocks](combos.md), the decklist shows which cards belong to a combo:
+
+- **The cards:** a small ∞ icon next to the name in Text, and on the top-left corner of the card in Images and Grid. Hover it to see the combos the card is in.
+- **The list:** a *Combos* section under the mana curve, with each combo that has at least one card in the deck: its title (or its pieces), what it does (its `keyword:`, or else its `result:`) with the same icon and colour as in the combo block, and its pieces. A piece the deck doesn't have is struck out, so an incomplete combo stands out.
+
+Cards are matched by name, as Scryfall knows them: `Anel Solar` in a combo matches `Sol Ring` in the deck, and any one of the options in `A or B` is enough. Tokens are not counted. Change a combo and the decklist updates.
+
 **Foils**
 
 Add Moxfield's markers to the end of a card line: `*F*` for foil, `*E*` for etched foil. Images and Grid show a moving foil sheen on the card (still when the system reduces motion); Text shows a `foil` or `etched` tag. The same card in foil and non-foil stays on two lines.

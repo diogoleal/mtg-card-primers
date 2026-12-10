@@ -747,49 +747,57 @@ img.mtg-mana.mtg-mana-glyph {
 }
 
 /* Keywords and results share one colour per family (tone). */
-.mtg-combo {
+.mtg-combo,
+.mtg-deck-combos {
 	--mtg-tone: var(--interactive-accent);
 	--mtg-tone-rgb: var(--interactive-accent-rgb, 124, 58, 237);
 }
 
 .mtg-combo.is-win,
-.mtg-combo .is-win {
+.mtg-combo .is-win,
+.mtg-deck-combos .is-win {
 	--mtg-tone: var(--color-yellow);
 	--mtg-tone-rgb: var(--color-yellow-rgb);
 }
 
 .mtg-combo.is-damage,
-.mtg-combo .is-damage {
+.mtg-combo .is-damage,
+.mtg-deck-combos .is-damage {
 	--mtg-tone: var(--color-red);
 	--mtg-tone-rgb: var(--color-red-rgb);
 }
 
 .mtg-combo.is-mana,
-.mtg-combo .is-mana {
+.mtg-combo .is-mana,
+.mtg-deck-combos .is-mana {
 	--mtg-tone: var(--color-blue);
 	--mtg-tone-rgb: var(--color-blue-rgb);
 }
 
 .mtg-combo.is-life,
-.mtg-combo .is-life {
+.mtg-combo .is-life,
+.mtg-deck-combos .is-life {
 	--mtg-tone: var(--color-green);
 	--mtg-tone-rgb: var(--color-green-rgb);
 }
 
 .mtg-combo.is-death,
-.mtg-combo .is-death {
+.mtg-combo .is-death,
+.mtg-deck-combos .is-death {
 	--mtg-tone: var(--color-purple);
 	--mtg-tone-rgb: var(--color-purple-rgb);
 }
 
 .mtg-combo.is-tokens,
-.mtg-combo .is-tokens {
+.mtg-combo .is-tokens,
+.mtg-deck-combos .is-tokens {
 	--mtg-tone: var(--color-orange);
 	--mtg-tone-rgb: var(--color-orange-rgb);
 }
 
 .mtg-combo.is-cards,
-.mtg-combo .is-cards {
+.mtg-combo .is-cards,
+.mtg-deck-combos .is-cards {
 	--mtg-tone: var(--color-cyan);
 	--mtg-tone-rgb: var(--color-cyan-rgb);
 }
@@ -2634,4 +2642,84 @@ img.mtg-mana.mtg-mana-glyph {
 
 .mtg-games-modal .setting-item-control .mod-cta {
 	font-weight: var(--font-bold);
+}
+
+/* Decklist: cards in a combo of the note, and the note's combos under the list. */
+.mtg-deck-combo-mark {
+	display: inline-flex;
+	vertical-align: middle;
+	margin-left: var(--size-2-2);
+	color: var(--interactive-accent);
+}
+
+.mtg-deck-combo-mark svg {
+	width: 14px;
+	height: 14px;
+}
+
+.mtg-deck-tile > .mtg-deck-combo-mark {
+	position: absolute;
+	z-index: 1;
+	top: 1.5%;
+	left: -14px;
+	margin: 0;
+	padding: 1px 3px;
+	border-radius: var(--radius-s);
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+}
+
+.mtg-deck-combos:not(:empty) {
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-4-2);
+	margin-top: var(--size-4-4);
+}
+
+.mtg-deck-combo {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--size-4-2);
+	padding: var(--size-4-2) var(--size-4-3);
+	border-left: 3px solid var(--mtg-tone);
+	border-radius: var(--radius-s);
+	background: var(--background-secondary);
+}
+
+.mtg-deck-combo-icon {
+	display: flex;
+	padding-top: 2px;
+	color: var(--mtg-tone);
+}
+
+.mtg-deck-combo-icon svg {
+	width: 16px;
+	height: 16px;
+}
+
+.mtg-deck-combo-title {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--size-2-3);
+	font-weight: var(--font-semibold);
+}
+
+.mtg-deck-combo-label {
+	padding: 0 var(--size-4-2);
+	border: 1px solid var(--mtg-tone);
+	border-radius: 999px;
+	background: rgba(var(--mtg-tone-rgb), 0.15);
+	font-size: var(--font-ui-smaller);
+	font-weight: var(--font-normal);
+}
+
+.mtg-deck-combo-pieces {
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
+.mtg-deck-combo-piece.is-missing {
+	color: var(--text-faint);
+	text-decoration: line-through;
 }

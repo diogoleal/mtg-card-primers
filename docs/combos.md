@@ -259,6 +259,10 @@ So `drain each opponent` is red (damage comes before life), and `ganho de vida i
 
 If there is no `result:` line, the **bold** text in the numbered steps becomes the results.
 
+## In the decklist
+
+A decklist (`mtg-deck`) in the same note marks the cards that belong to a combo and lists the note's combos under the curve, with the pieces the deck lacks struck out. See [Decklists](decklists.md).
+
 ## Note format
 
 A combo can also be written the way it reads in a note: a Markdown heading with the title and the pieces, numbered steps and remarks. This is useful to turn an existing note into a block without rewriting it:

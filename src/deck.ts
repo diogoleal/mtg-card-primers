@@ -1,5 +1,7 @@
-import { MarkdownView, Notice, setIcon, type MarkdownPostProcessorContext } from 'obsidian';
+import { MarkdownRenderChild, MarkdownView, Notice, setIcon, type MarkdownPostProcessorContext } from 'obsidian';
 import type { ScryfallCard } from './card';
+import { parseCombo } from './combo';
+import { cardKey, comboBlocks, comboCards, comboPieces, deckCombos, type DeckCombo } from './deck-combos';
 import {
 	DECK_SORTS,
 	groupDeck,
@@ -130,6 +132,11 @@ export async function renderDeckBlock(
 		grid: toggle.createEl('button', { text: 'Grid' }),
 	};
 
+	// Cards that belong to a combo of this note (its mtg-combo blocks), marked in every view.
+	let combos: DeckCombo[] = [];
+	let marks = new Map<string, DeckCombo[]>();
+	const combosOf = (c: DeckCard) => marks.get(cardKey(c.name));
+
 	const body = root.createDiv({ cls: 'mtg-deck-body' });
 	const show = (next: DeckView) => {
 		view = next;
@@ -139,8 +146,8 @@ export async function renderDeckBlock(
 		}
 		root.toggleClass('mtg-deck-view-images', view !== 'text');
 		body.empty();
-		if (view === 'text') renderText(plugin, body, groups, ctx.sourcePath);
-		else renderImages(plugin, body, groups, ctx.sourcePath, edit, view === 'grid' ? 'grid' : 'stacks');
+		if (view === 'text') renderText(plugin, body, groups, ctx.sourcePath, combosOf);
+		else renderImages(plugin, body, groups, ctx.sourcePath, edit, view === 'grid' ? 'grid' : 'stacks', combosOf);
 	};
 	const choose = (next: DeckView, e: MouseEvent) => {
 		e.preventDefault();
@@ -162,6 +169,29 @@ export async function renderDeckBlock(
 	show(view);
 
 	renderCurve(root, main);
+	const combosEl = root.createDiv({ cls: 'mtg-deck-combos' });
+
+	// Drawn once the note's combos are read, and again when they change.
+	const child = new MarkdownRenderChild(root);
+	ctx.addChild(child);
+	let signature: string | null = null;
+	const refresh = async () => {
+		const file = plugin.app.vault.getFileByPath(ctx.sourcePath);
+		const blocks = file ? comboBlocks(await plugin.app.vault.cachedRead(file)) : [];
+		const next = blocks.join('\n```\n');
+		if (next === signature) return;
+		signature = next;
+		combos = await loadCombos(plugin, blocks, main.map((c) => c.name));
+		marks = comboCards(combos);
+		show(view);
+		renderCombos(combosEl, combos);
+	};
+	child.registerEvent(
+		plugin.app.metadataCache.on('changed', (file) => {
+			if (file.path === ctx.sourcePath) void refresh();
+		}),
+	);
+	void refresh();
 
 	const missing = [...byEntry.values()].filter((c) => !c.card);
 	if (missing.length) {
@@ -310,7 +340,13 @@ function deckColors(cards: DeckCard[]): string[] {
 	return COLOR_ORDER.filter((c) => set.has(c));
 }
 
-function renderText(plugin: MtgCardPrimersPlugin, body: HTMLElement, groups: Group[], sourcePath: string): void {
+function renderText(
+	plugin: MtgCardPrimersPlugin,
+	body: HTMLElement,
+	groups: Group[],
+	sourcePath: string,
+	combosOf: (c: DeckCard) => DeckCombo[] | undefined,
+): void {
 	const columns = body.createDiv({ cls: 'mtg-deck-columns' });
 	const groupEls: HTMLElement[] = [];
 	for (const group of groups) {
@@ -324,6 +360,7 @@ function renderText(plugin: MtgCardPrimersPlugin, body: HTMLElement, groups: Gro
 			const nameEl = row.createSpan({ cls: 'mtg-deck-name' });
 			cardLink(plugin, nameEl, c, sourcePath).setText(c.name);
 			if (c.entry.finish) nameEl.createSpan({ cls: `mtg-deck-finish is-${c.entry.finish}`, text: c.entry.finish });
+			comboMark(nameEl, combosOf(c));
 			if (c.manaCost) appendManaText(row.createSpan({ cls: 'mtg-deck-cost' }), c.manaCost.split(' // ')[0] ?? '');
 		}
 	}
@@ -381,6 +418,7 @@ function renderImages(
 	sourcePath: string,
 	edit: EditBlock,
 	layout: 'stacks' | 'grid',
+	combosOf: (c: DeckCard) => DeckCombo[] | undefined,
 ): void {
 	const columns = body.createDiv({ cls: layout === 'grid' ? 'mtg-deck-grids' : 'mtg-deck-stacks' });
 	for (const group of groups) {
@@ -397,6 +435,7 @@ function renderImages(
 				tile.addClass('has-copies');
 				tile.createSpan({ cls: 'mtg-deck-badge', text: `×${c.entry.quantity}` });
 			}
+			comboMark(tile, combosOf(c));
 			if (c.imageUrl) {
 				const img = tile.createEl('img', { attr: { src: c.imageUrl, alt: c.name, loading: 'lazy' } });
 				img.addEventListener('error', () => {
@@ -469,4 +508,53 @@ function renderCurve(root: HTMLElement, cards: DeckCard[]): void {
 		col.createDiv({ cls: 'mtg-deck-curve-bar' }).setCssProps({ '--mtg-curve': String(n / max) });
 		col.createSpan({ cls: 'mtg-deck-curve-label', text: CURVE_LABELS[i] });
 	});
+}
+
+/** The note's combos with a card in the deck; the pieces' names as Scryfall knows them when it can. */
+async function loadCombos(plugin: MtgCardPrimersPlugin, blocks: string[], deckNames: string[]): Promise<DeckCombo[]> {
+	const parsed = blocks.map(parseCombo);
+	const queries = parsed.flatMap((combo) => comboPieces(combo).flat());
+	let found: (ScryfallCard | null)[];
+	try {
+		found = await plugin.scryfall.cards(queries);
+	} catch {
+		found = queries.map(() => null);
+	}
+	const names = new Map(queries.map((q, i) => [q, found[i]?.name ?? q.name]));
+	return deckCombos(parsed, deckNames, (q) => names.get(q) ?? q.name);
+}
+
+/** Small combo icon on a card that belongs to a combo; its tooltip names the combos. */
+function comboMark(parent: HTMLElement, combos: DeckCombo[] | undefined): void {
+	if (!combos?.length) return;
+	const label = `Combo: ${combos.map((c) => c.title).join(' · ')}`;
+	const mark = parent.createSpan({ cls: 'mtg-deck-combo-mark', attr: { 'aria-label': label, title: label } });
+	setIcon(mark, 'infinity');
+}
+
+/** "Combos" under the decklist: each combo with what it does and its pieces; the ones the deck lacks are struck out. */
+function renderCombos(el: HTMLElement, combos: DeckCombo[]): void {
+	el.empty();
+	if (!combos.length) return;
+	const heading = el.createDiv({ cls: 'mtg-deck-group-title' });
+	heading.createSpan({ text: 'Combos' });
+	heading.createSpan({ cls: 'mtg-deck-group-count', text: String(combos.length) });
+	for (const combo of combos) {
+		const row = el.createDiv({ cls: `mtg-deck-combo is-${combo.tone}${combo.complete ? '' : ' is-incomplete'}` });
+		setIcon(row.createSpan({ cls: 'mtg-deck-combo-icon' }), combo.icon);
+		const text = row.createDiv({ cls: 'mtg-deck-combo-text' });
+		const title = text.createDiv({ cls: 'mtg-deck-combo-title' });
+		title.createSpan({ text: combo.title });
+		for (const label of combo.labels) title.createSpan({ cls: 'mtg-deck-combo-label', text: label });
+		const pieces = text.createDiv({ cls: 'mtg-deck-combo-pieces' });
+		combo.pieces.forEach((piece, i) => {
+			if (i) pieces.createSpan({ cls: 'mtg-deck-combo-plus', text: ' + ' });
+			const missing = !piece.inDeck;
+			pieces.createSpan({
+				cls: missing ? 'mtg-deck-combo-piece is-missing' : 'mtg-deck-combo-piece',
+				text: piece.inDeck ?? piece.names.join(' or '),
+				attr: missing ? { title: 'Not in this deck' } : {},
+			});
+		});
+	}
 }
