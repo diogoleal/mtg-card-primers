@@ -4,7 +4,7 @@
  */
 import { parseMoxfieldLine, type CardQuery } from './moxfield.ts';
 
-export type DeckView = 'text' | 'images' | 'grid';
+export type DeckView = 'text' | 'images' | 'grid' | 'hand';
 export type DeckSort = 'type' | 'name' | 'cmc' | 'color';
 export const DECK_SORTS: DeckSort[] = ['type', 'name', 'cmc', 'color'];
 
@@ -98,6 +98,7 @@ export function parseDecklist(source: string): Decklist {
 			else if (/^images?$/i.test(value)) deck.view = 'images';
 			else if (/^grid$/i.test(value)) deck.view = 'grid';
 			else if (/^text$/i.test(value)) deck.view = 'text';
+			else if (/^hand$/i.test(value)) deck.view = 'hand';
 			continue;
 		}
 

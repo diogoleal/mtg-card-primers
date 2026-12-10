@@ -55,7 +55,7 @@ For every section at once, start from the full deck template (**Create template 
 
 ### Decklists
 
-Paste a list from Moxfield, Arena or MTGO into an `mtg-deck` block and see it as a text list, stacks of cards or a grid of whole cards, sorted by type, name, mana value or colour. Pick the edition of each card, mark your foils, see which cards belong to the combos in the note, and click a card to open its primer in the side panel while the deck stays in view.
+Paste a list from Moxfield, Arena or MTGO into an `mtg-deck` block and see it as a text list, stacks of cards or a grid of whole cards, sorted by type, name, mana value or colour. Pick the edition of each card, mark your foils, see which cards belong to the combos in the note, draw a sample hand to test it with mulligans and draws, and click a card to open its primer in the side panel while the deck stays in view.
 
 ![A decklist shown as stacks of cards](https://raw.githubusercontent.com/diogoleal/mtg-card-primers/main/docs/images/deck-images.png)
 

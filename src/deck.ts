@@ -19,6 +19,7 @@ import {
 import { appendManaSymbol, appendManaText } from './mana';
 import type MtgCardPrimersPlugin from './main';
 import { PrintSuggestModal } from './modal';
+import { draw, HAND_SIZE, keep, libraryOf, mulligan, newHand, toggleBottom, type Playtest } from './playtest';
 import { frontFaceName } from './moxfield';
 
 /** A decklist line with its Scryfall card (null when Scryfall has no such card). */
@@ -130,12 +131,19 @@ export async function renderDeckBlock(
 		text: toggle.createEl('button', { text: 'Text' }),
 		images: toggle.createEl('button', { text: 'Images' }),
 		grid: toggle.createEl('button', { text: 'Grid' }),
+		hand: toggle.createEl('button', { text: 'Hand', attr: { title: 'Draw a sample hand' } }),
 	};
 
 	// Cards that belong to a combo of this note (its mtg-combo blocks), marked in every view.
 	let combos: DeckCombo[] = [];
 	let marks = new Map<string, DeckCombo[]>();
 	const combosOf = (c: DeckCard) => marks.get(cardKey(c.name));
+
+	// Sample hand: drawn from the Deck section (not the commander, companion or sideboard), kept while the note is open.
+	const sample: Sample = {
+		commanders: sections.filter((s) => s.name === 'Commander' || s.name === 'Companion').flatMap((s) => s.cards),
+		deck: libraryOf(sections.filter((s) => s.name === 'Deck').flatMap((s) => s.cards.map((card) => ({ quantity: card.entry.quantity, card })))),
+	};
 
 	const body = root.createDiv({ cls: 'mtg-deck-body' });
 	const show = (next: DeckView) => {
@@ -145,8 +153,10 @@ export async function renderDeckBlock(
 			button.setAttr('aria-pressed', String(key === view));
 		}
 		root.toggleClass('mtg-deck-view-images', view !== 'text');
+		sortSelect.toggleClass('is-hidden', view === 'hand');
 		body.empty();
-		if (view === 'text') renderText(plugin, body, groups, ctx.sourcePath, combosOf);
+		if (view === 'hand') renderPlaytest(plugin, body, sample, ctx.sourcePath);
+		else if (view === 'text') renderText(plugin, body, groups, ctx.sourcePath, combosOf);
 		else renderImages(plugin, body, groups, ctx.sourcePath, edit, view === 'grid' ? 'grid' : 'stacks', combosOf);
 	};
 	const choose = (next: DeckView, e: MouseEvent) => {
@@ -166,6 +176,7 @@ export async function renderDeckBlock(
 	buttons.text.addEventListener('click', (e) => choose('text', e));
 	buttons.images.addEventListener('click', (e) => choose('images', e));
 	buttons.grid.addEventListener('click', (e) => choose('grid', e));
+	buttons.hand.addEventListener('click', (e) => choose('hand', e));
 	show(view);
 
 	renderCurve(root, main);
@@ -557,4 +568,148 @@ function renderCombos(el: HTMLElement, combos: DeckCombo[]): void {
 			});
 		});
 	}
+}
+
+interface Sample {
+	commanders: DeckCard[];
+	/** One entry per copy. */
+	deck: DeckCard[];
+	game?: Playtest<DeckCard>;
+}
+
+/**
+ * Hand view: a random opening hand from the deck, with the command zone on the left and the library on the right.
+ * New hand, London mulligan (pick the cards for the bottom, then keep) and Draw, as in a playtest. Not saved in the note.
+ */
+function renderPlaytest(plugin: MtgCardPrimersPlugin, body: HTMLElement, sample: Sample, sourcePath: string): void {
+	const root = body.createDiv({ cls: 'mtg-playtest' });
+	if (sample.deck.length < HAND_SIZE) {
+		root.createDiv({ cls: 'mtg-card-warning', text: `A sample hand needs at least ${HAND_SIZE} cards in the Deck section.` });
+		return;
+	}
+	const update = (game: Playtest<DeckCard>) => {
+		sample.game = game;
+		root.empty();
+		paint(game);
+	};
+	const paint = (game: Playtest<DeckCard>) => {
+		const bar = root.createDiv({ cls: 'mtg-playtest-bar' });
+		const status = bar.createDiv({ cls: 'mtg-playtest-status' });
+		if (game.toBottom) {
+			status.createSpan({ cls: 'mtg-playtest-state', text: `Mulligan ${game.mulligans}` });
+			status.createSpan({ text: ` · put ${plural(game.toBottom, 'card')} on the bottom` });
+		} else if (game.drawn !== undefined) {
+			status.createSpan({ cls: 'mtg-playtest-state', text: `Turn ${game.turn}` });
+			status.createSpan({ text: ` · drew ${game.hand[game.drawn]?.name ?? ''}` });
+		} else {
+			status.createSpan({ cls: 'mtg-playtest-state', text: game.mulligans ? `Mulligan ${game.mulligans}` : 'Opening hand' });
+			status.createSpan({ text: ` · Turn ${game.turn}` });
+		}
+		const actions = bar.createDiv({ cls: 'mtg-playtest-actions' });
+		const action = (text: string, title: string, run: () => void, disabled = false) => {
+			const button = actions.createEl('button', { text, attr: { title } });
+			button.disabled = disabled;
+			button.addEventListener('click', (e) => {
+				e.preventDefault();
+				e.stopPropagation(); // Live Preview: don't move the cursor into the block
+				run();
+			});
+		};
+		action('New hand', 'Shuffle and draw 7', () => update(newHand(sample.deck)));
+		action('Mulligan', 'London mulligan: draw 7 again, then put one more card on the bottom for each mulligan', () =>
+			update(mulligan(game)),
+		);
+		action('Draw', 'Draw the top card of the library', () => update(draw(game)), game.toBottom > 0 || !game.library.length);
+
+		const lands = game.hand.filter(isLand);
+		const spells = game.hand.filter((c) => !isLand(c));
+		const left = game.toBottom - game.bottom.length;
+		const facts = left > 0 ? [`Select ${plural(left, 'card')}`] : [];
+		facts.push(plural(lands.length, 'land'), plural(spells.length, 'spell'));
+		if (spells.length && !game.toBottom) {
+			const average = spells.reduce((n, c) => n + c.manaValue, 0) / spells.length;
+			facts.push(`avg mana value ${average.toFixed(1)}`);
+		}
+		facts.push(`${game.library.length} cards in library`);
+		bar.createDiv({ cls: 'mtg-playtest-facts', text: facts.join(' · ') });
+
+		if (game.toBottom) {
+			const prompt = root.createDiv({ cls: 'mtg-playtest-prompt' });
+			prompt.createSpan({ text: 'Click a card to put it on the bottom of the library' });
+			const kept = game.hand.length - game.toBottom;
+			const button = prompt.createEl('button', { cls: 'mod-cta', text: `Keep ${kept}` });
+			button.disabled = game.bottom.length !== game.toBottom;
+			button.addEventListener('click', (e) => {
+				e.preventDefault();
+				e.stopPropagation();
+				update(keep(game));
+			});
+		}
+
+		const table = root.createDiv({ cls: 'mtg-playtest-table' });
+		const zone = table.createDiv({ cls: 'mtg-playtest-zone is-command' });
+		for (const c of sample.commanders) {
+			const tile = zone.createDiv({ cls: 'mtg-playtest-commander', attr: { title: `${c.name}\nClick: open primer in the side panel` } });
+			cardImage(tile, c);
+			tile.addEventListener('click', (e) => openCard(plugin, c, sourcePath, e));
+		}
+		if (sample.commanders.length) zone.createDiv({ cls: 'mtg-playtest-zone-label', text: 'Command zone' });
+
+		table.setCssProps({ '--mtg-hand-n': String(game.hand.length) });
+		const fan = table.createDiv({ cls: 'mtg-hand-fan mtg-playtest-fan' });
+		const middle = (game.hand.length - 1) / 2;
+		const step = Math.min(5, 28 / Math.max(game.hand.length, 1));
+		game.hand.forEach((c, i) => {
+			const offset = i - middle;
+			const bottom = game.bottom.includes(i);
+			const tile = fan.createDiv({
+				cls: `mtg-hand-card${bottom ? ' is-bottom' : ''}${game.drawn === i ? ' is-drawn' : ''}`,
+				attr: {
+					title: game.toBottom
+						? `${c.name}\nClick: ${bottom ? 'keep in hand' : 'put on the bottom'}`
+						: `${c.name}\nClick: open primer in the side panel`,
+				},
+			});
+			tile.setCssProps({
+				'--mtg-hand-angle': `${(offset * step).toFixed(2)}deg`,
+				'--mtg-hand-drop': `${(offset * offset * step * 0.6).toFixed(2)}px`,
+			});
+			cardImage(tile.createDiv({ cls: 'mtg-hand-face' }), c);
+			if (bottom) tile.createDiv({ cls: 'mtg-playtest-tag is-bottom', text: 'Bottom' });
+			if (game.drawn === i) tile.createDiv({ cls: 'mtg-playtest-tag is-drawn', text: 'Drawn' });
+			tile.addEventListener('click', (e) => {
+				if (!game.toBottom) return openCard(plugin, c, sourcePath, e);
+				e.preventDefault();
+				e.stopPropagation();
+				update(toggleBottom(game, i));
+			});
+		});
+
+		const library = table.createDiv({ cls: 'mtg-playtest-zone is-library' });
+		library.createDiv({ cls: 'mtg-playtest-library', text: String(game.library.length), attr: { title: 'Cards in library' } });
+		library.createDiv({ cls: 'mtg-playtest-zone-label', text: 'Library' });
+	};
+	update(sample.game ?? newHand(sample.deck));
+}
+
+function cardImage(parent: HTMLElement, c: DeckCard): void {
+	const placeholder = () => parent.createDiv({ cls: 'mtg-deck-placeholder', text: c.name });
+	if (!c.imageUrl) {
+		placeholder();
+		return;
+	}
+	const img = parent.createEl('img', { attr: { src: c.imageUrl, alt: c.name, loading: 'lazy' } });
+	img.addEventListener('error', () => {
+		img.remove();
+		placeholder();
+	});
+}
+
+function isLand(c: DeckCard): boolean {
+	const type = c.card?.card_faces?.[0]?.type_line ?? c.card?.type_line ?? '';
+	return /\bLand\b/.test(type.split(' // ')[0] ?? '');
+}
+
+function plural(n: number, word: string): string {
+	return `${n} ${word}${n === 1 ? '' : 's'}`;
 }

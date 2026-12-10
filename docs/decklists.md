@@ -21,11 +21,12 @@ Sideboard
 ```
 ````
 
-The block has three views, chosen with the **Text | Images | Grid** buttons in its header:
+The block has four views, chosen with the **Text | Images | Grid | Hand** buttons in its header:
 
 - **Text:** cards in columns by type (Commander, Creatures, Instants…, Lands, Sideboard), sorted by mana value, with their mana cost. Hovering a name shows the card.
 - **Images:** one stack per type; the cards overlap so only their name bars show. Hover a card to see it whole.
 - **Grid:** every card whole, one grid per type.
+- **Hand:** a sample opening hand drawn from the deck, to test how it plays. See [Sample hand](#sample-hand).
 
 | Images | Grid | Text | Edition picker |
 |---|---|---|---|
@@ -57,7 +58,7 @@ The header shows the deck's colour identity and card count; the footer shows the
 
 **List format**
 
-- **Options** (optional, before the first card): `title:` (defaults to the commander's name), `view:` (`text`, `images` or `grid`) and `sort:` (`type`, `name`, `cmc` or `color`).
+- **Options** (optional, before the first card): `title:` (defaults to the commander's name), `view:` (`text`, `images`, `grid` or `hand`) and `sort:` (`type`, `name`, `cmc` or `color`).
 - **Sections:** `Commander`, `Companion`, `Deck`, `Sideboard`, `Maybeboard`, `Tokens`… also written `// Sideboard`, `SIDEBOARD:` or `Sideboard (15)`. Without headers, every card is in the deck, and cards after a blank line are the sideboard (Arena export). After the commander, a blank line starts the deck, so a `Deck` header is not needed (`Commander` / `1 Grist, the Hunger Tide` / blank line / the 99).
 - **Card lines:** the same as the card search: `4 Name`, `4x Name`, `(SET) 123` for an exact edition, names in any language, typos.
 - **Repeated lines** for the same card are added together. Lines that Scryfall can't find are listed in a warning.
@@ -70,6 +71,16 @@ Two actions write into the block's text, so the note opens the same way next tim
 - **Choosing an edition:** in Images or Grid, hover a card and click its edition button (or right-click the card; long-press on mobile). The edition list is the same as in *Insert full card image*, and it says which editions exist in foil. The choice is written into the card's line as `(SET) 123`; quantity, name and markers are kept.
 
 If the block can't be located safely (for example inside a callout, or the note was edited meanwhile), the view changes only on screen, and a notice shows the line to change by hand.
+
+**Sample hand**
+
+The **Hand** view shuffles the deck and draws 7 cards, like the playtest on Moxfield. The hand is fanned out between the command zone (your commander and companion) and the library with its card count. Only the `Deck` section is shuffled: the commander, the companion and the sideboard stay out, and `8 Forest` is eight cards.
+
+- **New hand:** shuffle and draw 7 again.
+- **Mulligan:** a London mulligan. Shuffle, draw 7, then click the cards that go to the bottom of the library (one for the first mulligan, two for the second…) and click **Keep**. Click a picked card again to keep it in hand.
+- **Draw:** the top card of the library goes to your hand, marked *Drawn*, and the turn moves on.
+
+The bar shows the turn, the lands and spells in hand, their average mana value and the cards left in the library. Click a card to open its primer in the side panel, as in the other views. The hand isn't saved: reopening the note draws a new one. `view: hand` opens the block in this view.
 
 **Combos**
 

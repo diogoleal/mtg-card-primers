@@ -102,6 +102,11 @@ test('withPrinting sets the edition and keeps quantity, name and markers', () =>
 	assert.deepEqual(deck.sections[0]!.entries[0]!.query, { name: 'Anel Solar', set: 'c21', collectorNumber: '263' });
 });
 
+test('view option accepts hand', () => {
+	assert.equal(parseDecklist('view: hand\n1 Sol Ring').view, 'hand');
+	assert.equal(setViewOption('view: grid\n1 Sol Ring', 'hand'), 'view: hand\n1 Sol Ring');
+});
+
 test('view option accepts grid', () => {
 	assert.equal(parseDecklist('view: grid\n1 Sol Ring').view, 'grid');
 	assert.equal(setViewOption('view: images\n1 Sol Ring', 'grid'), 'view: grid\n1 Sol Ring');
