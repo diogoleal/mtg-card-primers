@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { canBeCommander, groupDeck, lineFinish, manaCurve, parseDecklist, primerDecklist, sectionName, setDeckOption, setViewOption, typeGroup, withPrinting, type TypeGroup } from '../src/decklist.ts';
+import { canBeCommander, groupDeck, isCommanderLine, lineFinish, manaCurve, parseDecklist, primerDecklist, sectionName, setDeckOption, setViewOption, typeGroup, withPrinting, type TypeGroup } from '../src/decklist.ts';
 
 test('Moxfield export with sections and options', () => {
 	const deck = parseDecklist(`title: Hunger Tide
@@ -215,4 +215,23 @@ test('primer decklist: commander or deck card', () => {
 	assert.ok(canBeCommander('Legendary Creature — Human // Legendary Planeswalker — Jace', ''));
 	assert.ok(!canBeCommander('Legendary Artifact', ''));
 	assert.ok(!canBeCommander('Instant // Legendary Creature — Spirit', ''));
+});
+
+test('*CMDR* puts the card in the Commander section, first', () => {
+	const deck = parseDecklist('1 Sol Ring\n1 Grist, the Hunger Tide (MH2) 202 *CMDR*\n1 Arcane Signet');
+	assert.deepEqual(
+		deck.sections.map((s) => [s.name, s.entries.map((e) => e.query.name)]),
+		[
+			['Commander', ['Grist, the Hunger Tide']],
+			['Deck', ['Sol Ring', 'Arcane Signet']],
+		],
+	);
+	assert.equal(isCommanderLine('1 Grist *cmdr*'), true);
+	assert.equal(isCommanderLine('1 Grist'), false);
+});
+
+test('partners under *CMDR* and a Companion section come before the deck', () => {
+	const deck = parseDecklist('Deck\n1 Sol Ring\n1 Thrasios, Triton Hero *CMDR*\n1 Tymna the Weaver *CMDR*\nCompanion\n1 Jegantha, the Wellspring');
+	assert.deepEqual(deck.sections.map((s) => s.name), ['Commander', 'Companion', 'Deck']);
+	assert.equal(deck.sections[0]!.entries.length, 2);
 });

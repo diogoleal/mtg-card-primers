@@ -2866,3 +2866,135 @@ img.mtg-mana.mtg-mana-glyph {
 	background: var(--interactive-accent);
 	color: var(--text-on-accent);
 }
+
+/* Decklist: the commander stands out. */
+.mtg-deck-art {
+	display: flex;
+	gap: var(--size-2-2);
+}
+
+.mtg-deck-art img {
+	width: 72px;
+	height: 52px;
+	object-fit: cover;
+	border-radius: var(--radius-s);
+	box-shadow: 0 0 0 1px var(--background-modifier-border), 0 2px 6px rgba(0, 0, 0, 0.35);
+	cursor: pointer;
+}
+
+.mtg-deck-title {
+	display: flex;
+	align-items: center;
+	gap: var(--size-4-2);
+}
+
+.mtg-deck-title-cost {
+	display: inline-flex;
+	font-size: var(--font-ui-small);
+	font-weight: var(--font-normal);
+}
+
+/* Text view: a crown (or a paw for the companion) and the name in bold. */
+.mtg-deck-row:is(.is-commander, .is-companion) .mtg-deck-name {
+	font-weight: var(--font-bold);
+}
+
+.mtg-deck-zone-icon {
+	display: inline-flex;
+	vertical-align: middle;
+	margin-right: var(--size-2-2);
+	color: var(--color-yellow);
+}
+
+.mtg-deck-row.is-companion .mtg-deck-zone-icon {
+	color: var(--interactive-accent);
+}
+
+.mtg-deck-zone-icon svg {
+	width: 14px;
+	height: 14px;
+}
+
+/* Images and Grid: the command zone above the rest, larger cards side by side. */
+.mtg-deck-command-zone {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--size-4-4) var(--size-4-8);
+	margin-bottom: var(--size-4-6);
+}
+
+.mtg-deck-featured {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--size-4-4);
+}
+
+.mtg-deck-featured > .mtg-deck-tile.is-featured {
+	width: 210px;
+	box-shadow:
+		0 0 0 2px var(--color-yellow),
+		0 0 18px rgba(var(--color-yellow-rgb), 0.45);
+}
+
+.mtg-deck-group.is-companion .mtg-deck-featured > .mtg-deck-tile.is-featured {
+	box-shadow:
+		0 0 0 2px var(--interactive-accent),
+		0 0 18px rgba(var(--interactive-accent-rgb, 124, 58, 237), 0.45);
+}
+
+.mtg-deck-featured > .mtg-deck-tile.is-featured:hover {
+	box-shadow:
+		0 0 0 2px var(--color-yellow),
+		0 6px 24px rgba(var(--color-yellow-rgb), 0.55);
+}
+
+.mtg-deck-zone-badge {
+	position: absolute;
+	z-index: 1;
+	bottom: -10px;
+	left: 50%;
+	display: flex;
+	align-items: center;
+	gap: var(--size-2-2);
+	padding: 1px var(--size-4-2);
+	border-radius: 999px;
+	background: var(--color-yellow);
+	color: #1a1a1a;
+	font-size: var(--font-ui-smaller);
+	font-weight: var(--font-bold);
+	letter-spacing: 0.03em;
+	text-transform: uppercase;
+	transform: translateX(-50%);
+	white-space: nowrap;
+}
+
+.mtg-deck-group.is-companion .mtg-deck-zone-badge {
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+}
+
+.mtg-deck-zone-badge svg {
+	width: 12px;
+	height: 12px;
+}
+
+.mtg-deck-controls {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: var(--size-4-2);
+	margin-left: auto;
+}
+
+.mtg-deck-controls > .mtg-deck-sort,
+.mtg-deck-controls > .mtg-deck-toggle {
+	margin-left: 0;
+}
+
+/* Grid: cards sit side by side, so the combo mark goes inside the card, bottom left. */
+.mtg-deck-grid > .mtg-deck-tile > .mtg-deck-combo-mark {
+	top: auto;
+	bottom: 3%;
+	left: 6%;
+}

@@ -122,15 +122,24 @@ export function parseDecklist(source: string): Decklist {
 		blankAfterCards = false;
 		current ??= section('Deck');
 
+		// Moxfield's "*CMDR*" marker: the card is a commander wherever it is written.
+		const target = isCommanderLine(line) ? section('Commander') : current;
 		const finish = lineFinish(line);
-		const existing = current.entries.find((e) => sameQuery(e.query, query) && e.finish === finish);
+		const existing = target.entries.find((e) => sameQuery(e.query, query) && e.finish === finish);
 		if (existing) existing.quantity += quantity;
-		else current.entries.push(finish ? { quantity, query, finish, line } : { quantity, query, line });
+		else target.entries.push(finish ? { quantity, query, finish, line } : { quantity, query, line });
 		sawCard = true;
 	}
 
-	deck.sections = deck.sections.filter((s) => s.entries.length > 0);
+	// The command zone comes first, however the list was written.
+	const rank = (s: DeckSection) => (s.name === 'Commander' ? 0 : s.name === 'Companion' ? 1 : 2);
+	deck.sections = deck.sections.filter((s) => s.entries.length > 0).sort((a, b) => rank(a) - rank(b));
 	return deck;
+}
+
+/** "1 Grist, the Hunger Tide (MH2) 202 *CMDR*": Moxfield's marker for a commander. */
+export function isCommanderLine(line: string): boolean {
+	return /\s\*CMDR\*(?=\s|$)/i.test(line);
 }
 
 /** "1 Sol Ring (C21) 263 *F*" → 'foil'; "*E*" → 'etched'; undefined for a regular card. */

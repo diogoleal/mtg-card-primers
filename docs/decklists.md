@@ -32,6 +32,16 @@ The block has four views, chosen with the **Text | Images | Grid | Hand** button
 |---|---|---|---|
 | ![Images view](images/deck-images.png) | ![Grid view](images/deck-grid.png) | ![Text view](images/deck-text.png) | ![Edition picker](images/picker.png) |
 
+**The commander**
+
+The commander stands out in every view:
+
+- **Header:** the commander's art next to the deck's title, with its mana cost. Click the art to open its primer.
+- **Images and Grid:** the commander and the companion come first, larger, side by side, with a gold frame and a *Commander* badge (the companion has a purple frame and a *Companion* badge). Partners and a background are shown together.
+- **Text:** a crown next to the commander's name (a paw for the companion), in bold.
+
+They always come first, whatever the sort. A commander is any card in a `Commander` section, the card before the first blank line in the `Commander` / card / blank line format, or a line with Moxfield's `*CMDR*` marker (`1 Grist, the Hunger Tide (MH2) 202 *CMDR*`), wherever it is in the list.
+
 **Sorting**
 
 The **Sort** menu next to the view buttons groups the deck in one of four ways:
@@ -59,7 +69,7 @@ The header shows the deck's colour identity and card count; the footer shows the
 **List format**
 
 - **Options** (optional, before the first card): `title:` (defaults to the commander's name), `view:` (`text`, `images`, `grid` or `hand`) and `sort:` (`type`, `name`, `cmc` or `color`).
-- **Sections:** `Commander`, `Companion`, `Deck`, `Sideboard`, `Maybeboard`, `Tokens`… also written `// Sideboard`, `SIDEBOARD:` or `Sideboard (15)`. Without headers, every card is in the deck, and cards after a blank line are the sideboard (Arena export). After the commander, a blank line starts the deck, so a `Deck` header is not needed (`Commander` / `1 Grist, the Hunger Tide` / blank line / the 99).
+- **Sections:** `Commander` (or `*CMDR*` at the end of a card line), `Companion`, `Deck`, `Sideboard`, `Maybeboard`, `Tokens`… also written `// Sideboard`, `SIDEBOARD:` or `Sideboard (15)`. Without headers, every card is in the deck, and cards after a blank line are the sideboard (Arena export). After the commander, a blank line starts the deck, so a `Deck` header is not needed (`Commander` / `1 Grist, the Hunger Tide` / blank line / the 99).
 - **Card lines:** the same as the card search: `4 Name`, `4x Name`, `(SET) 123` for an exact edition, names in any language, typos.
 - **Repeated lines** for the same card are added together. Lines that Scryfall can't find are listed in a warning.
 

@@ -32,13 +32,15 @@ interface DeckCard {
 	group: TypeGroup;
 	colors: string[];
 	imageUrl?: string;
+	/** The art alone (Scryfall art_crop), for the header. */
+	artUrl?: string;
 }
 
 interface Group {
 	label: string;
 	cards: DeckCard[];
 	/** Commander/companion section. */
-	featured?: boolean;
+	featured?: 'Commander' | 'Companion';
 }
 
 const SORT_LABELS: Record<DeckSort, string> = { type: 'Type', name: 'Name', cmc: 'Mana value', color: 'Color' };
@@ -99,7 +101,7 @@ export async function renderDeckBlock(
 	const buildGroups = (by: DeckSort): Group[] =>
 		sections.flatMap((section): Group[] => {
 			if (section.name === 'Commander' || section.name === 'Companion') {
-				return [{ label: section.name, cards: section.cards, featured: true }];
+				return [{ label: section.name, cards: section.cards, featured: section.name }];
 			}
 			if (section.name === 'Deck') return groupDeck(section.cards, by);
 			return [{ label: section.name, cards: sortCardsBy(section.cards, by) }];
@@ -110,8 +112,13 @@ export async function renderDeckBlock(
 	const edit: EditBlock = (change) => editBlock(plugin, source, el, ctx, change);
 	let view: DeckView = deck.view ?? 'text';
 	const header = root.createDiv({ cls: 'mtg-deck-header' });
+	const commanders = sections.find((s) => s.name === 'Commander')?.cards ?? [];
+	renderCommanderArt(plugin, header, commanders, ctx.sourcePath);
 	const titleEl = header.createDiv({ cls: 'mtg-deck-title' });
-	titleEl.createSpan({ text: deck.title ?? (groups[0]?.featured ? groups[0].cards[0]?.name : undefined) ?? 'Decklist' });
+	titleEl.createSpan({ text: deck.title ?? (commanders.map((c) => frontFaceName(c.name)).join(' & ') || 'Decklist') });
+	for (const c of commanders) {
+		if (c.manaCost) appendManaText(titleEl.createSpan({ cls: 'mtg-deck-title-cost' }), c.manaCost.split(' // ')[0] ?? '');
+	}
 	const meta = header.createDiv({ cls: 'mtg-deck-meta' });
 	const colors = deckColors(main);
 	if (colors.length) {
@@ -120,13 +127,15 @@ export async function renderDeckBlock(
 	}
 	meta.createSpan({ text: `${count(main.map((c) => c.entry))} cards` });
 
-	const sortSelect = header.createEl('select', { cls: 'dropdown mtg-deck-sort', attr: { 'aria-label': 'Sort by' } });
+	// Sort and view stay together on the right, also when the header wraps.
+	const controls = header.createDiv({ cls: 'mtg-deck-controls' });
+	const sortSelect = controls.createEl('select', { cls: 'dropdown mtg-deck-sort', attr: { 'aria-label': 'Sort by' } });
 	for (const key of DECK_SORTS) {
 		const option = sortSelect.createEl('option', { text: `Sort: ${SORT_LABELS[key]}`, attr: { value: key } });
 		option.selected = key === sort;
 	}
 
-	const toggle = header.createDiv({ cls: 'mtg-deck-toggle', attr: { role: 'group', 'aria-label': 'Decklist view' } });
+	const toggle = controls.createDiv({ cls: 'mtg-deck-toggle', attr: { role: 'group', 'aria-label': 'Decklist view' } });
 	const buttons: Record<DeckView, HTMLButtonElement> = {
 		text: toggle.createEl('button', { text: 'Text' }),
 		images: toggle.createEl('button', { text: 'Images' }),
@@ -326,6 +335,7 @@ function deckCard(entry: DeckEntry, card: ScryfallCard | null): DeckCard {
 		group: typeGroup(typeLine),
 		colors: card.colors ?? front?.colors ?? [],
 		imageUrl: images?.normal ?? images?.large ?? images?.small,
+		artUrl: images?.art_crop,
 	};
 }
 
@@ -369,6 +379,10 @@ function renderText(
 			const row = list.createEl('li', { cls: c.card ? 'mtg-deck-row' : 'mtg-deck-row is-missing' });
 			row.createSpan({ cls: 'mtg-deck-qty', text: String(c.entry.quantity) });
 			const nameEl = row.createSpan({ cls: 'mtg-deck-name' });
+			if (group.featured) {
+				row.addClass(`is-${group.featured.toLowerCase()}`);
+				setIcon(nameEl.createSpan({ cls: 'mtg-deck-zone-icon', attr: { 'aria-label': group.featured } }), ZONE_ICONS[group.featured]);
+			}
 			cardLink(plugin, nameEl, c, sourcePath).setText(c.name);
 			if (c.entry.finish) nameEl.createSpan({ cls: `mtg-deck-finish is-${c.entry.finish}`, text: c.entry.finish });
 			comboMark(nameEl, combosOf(c));
@@ -431,47 +445,89 @@ function renderImages(
 	layout: 'stacks' | 'grid',
 	combosOf: (c: DeckCard) => DeckCombo[] | undefined,
 ): void {
+	// The commander and companion: larger, side by side, framed, above the rest of the deck.
+	const featured = groups.filter((g) => g.featured);
+	if (featured.length) {
+		const zone = body.createDiv({ cls: 'mtg-deck-command-zone' });
+		for (const group of featured) {
+			const groupEl = zone.createDiv({ cls: `mtg-deck-group is-${group.featured!.toLowerCase()}` });
+			groupHeading(groupEl, group);
+			const row = groupEl.createDiv({ cls: 'mtg-deck-featured' });
+			for (const c of group.cards) {
+				const tile = deckTile(plugin, row, c, sourcePath, edit, combosOf);
+				tile.addClass('is-featured');
+				const badge = tile.createDiv({ cls: 'mtg-deck-zone-badge' });
+				setIcon(badge.createSpan(), ZONE_ICONS[group.featured!]);
+				badge.createSpan({ text: group.featured! });
+			}
+		}
+	}
 	const columns = body.createDiv({ cls: layout === 'grid' ? 'mtg-deck-grids' : 'mtg-deck-stacks' });
-	for (const group of groups) {
+	for (const group of groups.filter((g) => !g.featured)) {
 		const groupEl = columns.createDiv({ cls: 'mtg-deck-group' });
 		groupHeading(groupEl, group);
 		const stack = groupEl.createDiv({ cls: layout === 'grid' ? 'mtg-deck-grid' : 'mtg-deck-stack' });
-		for (const c of group.cards) {
-			const finish = c.entry.finish ? ` (${c.entry.finish})` : '';
-			const tile = stack.createDiv({
-				cls: c.entry.finish ? `mtg-deck-tile is-${c.entry.finish}` : 'mtg-deck-tile',
-				attr: { title: `${c.entry.quantity} ${c.name}${finish}\nClick: open primer in the side panel` },
-			});
-			if (c.entry.quantity > 1) {
-				tile.addClass('has-copies');
-				tile.createSpan({ cls: 'mtg-deck-badge', text: `×${c.entry.quantity}` });
-			}
-			comboMark(tile, combosOf(c));
-			if (c.imageUrl) {
-				const img = tile.createEl('img', { attr: { src: c.imageUrl, alt: c.name, loading: 'lazy' } });
-				img.addEventListener('error', () => {
-					img.remove();
-					tile.createDiv({ cls: 'mtg-deck-placeholder', text: c.name });
-				});
-			} else {
-				tile.createDiv({ cls: 'mtg-deck-placeholder', text: c.name });
-			}
-			tile.addEventListener('click', (e) => openCard(plugin, c, sourcePath, e));
-			if (c.card) {
-				const pick = (e: MouseEvent) => {
-					e.preventDefault();
-					e.stopPropagation();
-					void chooseEdition(plugin, c, edit);
-				};
-				const button = tile.createEl('button', {
-					cls: 'mtg-deck-edition clickable-icon',
-					attr: { 'aria-label': 'Choose edition', title: 'Choose edition' },
-				});
-				setIcon(button, 'images');
-				button.addEventListener('click', pick);
-				tile.addEventListener('contextmenu', pick); // right-click, or long-press on mobile
-			}
-		}
+		for (const c of group.cards) deckTile(plugin, stack, c, sourcePath, edit, combosOf);
+	}
+}
+
+/** One card in Images or Grid: its image, copies, combo mark, click to open the primer, edition button. */
+function deckTile(
+	plugin: MtgCardPrimersPlugin,
+	parent: HTMLElement,
+	c: DeckCard,
+	sourcePath: string,
+	edit: EditBlock,
+	combosOf: (c: DeckCard) => DeckCombo[] | undefined,
+): HTMLElement {
+	const finish = c.entry.finish ? ` (${c.entry.finish})` : '';
+	const tile = parent.createDiv({
+		cls: c.entry.finish ? `mtg-deck-tile is-${c.entry.finish}` : 'mtg-deck-tile',
+		attr: { title: `${c.entry.quantity} ${c.name}${finish}\nClick: open primer in the side panel` },
+	});
+	if (c.entry.quantity > 1) {
+		tile.addClass('has-copies');
+		tile.createSpan({ cls: 'mtg-deck-badge', text: `×${c.entry.quantity}` });
+	}
+	comboMark(tile, combosOf(c));
+	if (c.imageUrl) {
+		const img = tile.createEl('img', { attr: { src: c.imageUrl, alt: c.name, loading: 'lazy' } });
+		img.addEventListener('error', () => {
+			img.remove();
+			tile.createDiv({ cls: 'mtg-deck-placeholder', text: c.name });
+		});
+	} else {
+		tile.createDiv({ cls: 'mtg-deck-placeholder', text: c.name });
+	}
+	tile.addEventListener('click', (e) => openCard(plugin, c, sourcePath, e));
+	if (c.card) {
+		const pick = (e: MouseEvent) => {
+			e.preventDefault();
+			e.stopPropagation();
+			void chooseEdition(plugin, c, edit);
+		};
+		const button = tile.createEl('button', {
+			cls: 'mtg-deck-edition clickable-icon',
+			attr: { 'aria-label': 'Choose edition', title: 'Choose edition' },
+		});
+		setIcon(button, 'images');
+		button.addEventListener('click', pick);
+		tile.addEventListener('contextmenu', pick); // right-click, or long-press on mobile
+	}
+	return tile;
+}
+
+const ZONE_ICONS: Record<'Commander' | 'Companion', string> = { Commander: 'crown', Companion: 'paw-print' };
+
+/** The commander's art next to the deck's title (both partners'). Click: its primer. */
+function renderCommanderArt(plugin: MtgCardPrimersPlugin, header: HTMLElement, commanders: DeckCard[], sourcePath: string): void {
+	const arts = commanders.filter((c) => c.artUrl);
+	if (!arts.length) return;
+	const box = header.createDiv({ cls: 'mtg-deck-art' });
+	for (const c of arts) {
+		const img = box.createEl('img', { attr: { src: c.artUrl!, alt: c.name, title: `${c.name}\nClick: open primer in the side panel` } });
+		img.addEventListener('error', () => img.remove());
+		img.addEventListener('click', (e) => openCard(plugin, c, sourcePath, e));
 	}
 }
 
