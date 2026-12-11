@@ -1,4 +1,4 @@
-import { App, PluginSettingTab, Setting, type SettingDefinitionItem } from 'obsidian';
+import { App, PluginSettingTab, requireApiVersion, Setting, type SettingDefinitionItem } from 'obsidian';
 import type MtgCardPrimersPlugin from './main';
 
 export type PreferredPrint = 'given' | 'latest';
@@ -87,7 +87,11 @@ export class MtgCardPrimersSettingTab extends PluginSettingTab {
 				name: 'Create template notes',
 				desc: TEMPLATE_NOTES_DESC,
 				aliases: ['default template', 'templates'],
-				action: () => void this.plugin.createTemplateNotes().then(() => this.update()),
+				action: () =>
+					void this.plugin.createTemplateNotes().then(() => {
+						// Show the template paths it filled in. Only 1.13+ runs this action.
+						if (requireApiVersion('1.13.0')) this.update();
+					}),
 			},
 			{
 				name: 'Reference printing',
@@ -122,6 +126,11 @@ export class MtgCardPrimersSettingTab extends PluginSettingTab {
 
 	/** Obsidian older than 1.13 (not called when getSettingDefinitions() is used). */
 	display(): void {
+		this.renderLegacy();
+	}
+
+	/** The settings drawn by hand, for Obsidian older than 1.13. */
+	private renderLegacy(): void {
 		const { containerEl } = this;
 		containerEl.empty();
 
@@ -193,7 +202,7 @@ export class MtgCardPrimersSettingTab extends PluginSettingTab {
 			.addButton((b) =>
 				b.setButtonText('Create').onClick(async () => {
 					await this.plugin.createTemplateNotes();
-					this.display();
+					this.renderLegacy();
 				}),
 			);
 
