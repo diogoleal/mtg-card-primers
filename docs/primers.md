@@ -11,7 +11,7 @@ All commands are in the command palette (`Ctrl/Cmd+P`):
 | **New card primer** | Opens the card search. If the card already has a primer (same `oracle_id`, any printing), that primer opens. Otherwise a new note is created in the configured folder and opened. |
 | **New deck primer** | Same search, for a commander. Creates "*Commander* Primer" in the deck primers folder from the deck template, with the decklist and a combo block that start with the commander, and opens it. |
 | **Open card primer** | Same search. Opens the existing primer, or asks whether to create one. |
-| **Create template note** | Saves a card or deck [template](templates.md) as a note in `Templates/` to edit: the default one, or a full one with every feature. A template setting that is empty is pointed at it. |
+| **Create template note** | Saves a card or deck [template](templates.md) as a note to edit, in the folder you pick: the default one, or a full one with every feature. A template setting that is empty is pointed at it. |
 | **Insert card text** | Inserts the card's text as a blockquote. |
 | **Insert card art (illustration only)** | Inserts the illustration of the edition you pick. |
 | **Insert full card image (choose edition)** | Inserts the whole card image of the edition you pick. |
@@ -139,7 +139,7 @@ The card line can also be a name in another language (`Anel Solar`).
 - **Deck primers folder** (default `MTG/Decks`) and **Deck primer template**: where *New deck primer* creates notes and which template it uses (empty = the default deck template).
 
 The plugin finds your primers only in these two folders and their subfolders: the card primer to open instead of making a duplicate, the primer behind a hovered link or an `mtg-card` block without a connection, and the deck note of a commander in `mtg-shared`. Card and deck primers can be in either folder. A primer moved somewhere else is not found (a `[[link]]` to it still works), so move it back or change the folder settings.
-- **Create template notes:** saves both default templates as notes in `Templates/` and uses them for the template settings that are empty. See [Templates](templates.md).
+- **Create template notes:** saves both default templates as notes in the folder you pick and uses them for the template settings that are empty. See [Templates](templates.md).
 - **Hover popup** (on by default).
 - **Mana symbols** (on by default): turns all the symbols above on or off (mana, loyalty, level, set and bracket). Notes already open in reading view update when reopened.
 - **Reference printing:** the printing saved in new primers and listed first in the edition picker.

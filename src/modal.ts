@@ -236,3 +236,44 @@ export class TemplateSuggestModal extends FuzzySuggestModal<TemplateInfo> {
 		this.onPick(template);
 	}
 }
+
+/** A folder for new notes: one of the vault's folders, or a new one typed in the search. */
+interface FolderChoice {
+	path: string;
+	isNew: boolean;
+}
+
+/** Asks where to save: the folders first as `folders` lists them, filtered as you type; Enter on a new name creates that folder. */
+export class FolderSuggestModal extends SuggestModal<FolderChoice> {
+	constructor(
+		app: App,
+		private folders: string[],
+		private onPick: (folder: string) => void,
+		placeholder: string,
+	) {
+		super(app);
+		this.setPlaceholder(placeholder);
+		this.setInstructions([
+			{ command: '↑↓', purpose: 'to navigate' },
+			{ command: '↵', purpose: 'to save here' },
+			{ command: 'esc', purpose: 'to cancel' },
+		]);
+	}
+
+	getSuggestions(query: string): FolderChoice[] {
+		const typed = query.trim().replace(/^\/+|\/+$/g, '');
+		const q = typed.toLowerCase();
+		const matches = this.folders.filter((f) => f.toLowerCase().includes(q)).map((path) => ({ path, isNew: false }));
+		const exists = this.folders.some((f) => f.toLowerCase() === q);
+		return typed && !exists ? [...matches, { path: typed, isNew: true }] : matches;
+	}
+
+	renderSuggestion(choice: FolderChoice, el: HTMLElement): void {
+		el.createDiv({ text: choice.path === '/' ? '/ (vault root)' : choice.path });
+		if (choice.isNew) el.createDiv({ cls: 'mtg-template-suggestion-desc', text: 'New folder' });
+	}
+
+	onChooseSuggestion(choice: FolderChoice): void {
+		this.onPick(choice.path);
+	}
+}

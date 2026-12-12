@@ -1,4 +1,4 @@
-import { App, normalizePath, stringifyYaml, TFile, Vault } from 'obsidian';
+import { App, normalizePath, stringifyYaml, TFile, TFolder, Vault } from 'obsidian';
 import type { CardInfo } from './card';
 import { starterCombo } from './combo';
 import { primerDecklist } from './decklist';
@@ -24,8 +24,34 @@ const DECKLIST_SECTION = `
 `;
 
 /** Where "Create template notes" puts the default templates. */
-const TEMPLATES_FOLDER = 'Templates';
-export const TEMPLATE_NOTES = { card: `${TEMPLATES_FOLDER}/MTG card primer.md`, deck: `${TEMPLATES_FOLDER}/MTG deck primer.md` };
+/** The folder offered first for new templates when nothing better is known. */
+export const TEMPLATES_FOLDER = 'Templates';
+/** The names of the default templates' notes, as "Create template notes" writes them. */
+const TEMPLATE_NOTES = { card: 'MTG card primer.md', deck: 'MTG deck primer.md' };
+
+/**
+ * The vault's folders, for picking where a template goes: the folder of a template already in use first,
+ * then Templates/, then the rest by path. Folder paths only; no note is read.
+ */
+export function templateFolders(app: App, settings: Pick<MtgCardPrimersSettings, 'templatePath' | 'deckTemplatePath'>): string[] {
+	const folders: string[] = [];
+	Vault.recurseChildren(app.vault.getRoot(), (f) => {
+		if (f instanceof TFolder) folders.push(f === app.vault.getRoot() ? '/' : f.path);
+	});
+	const parent = (path: string) => (path.includes('/') ? path.slice(0, path.lastIndexOf('/')) : '/');
+	const preferred = [settings.templatePath, settings.deckTemplatePath].filter(Boolean).map((p) => parent(normalizePath(p)));
+	preferred.push(TEMPLATES_FOLDER);
+	const rank = (f: string) => {
+		const i = preferred.indexOf(f);
+		return i < 0 ? preferred.length : i;
+	};
+	return folders.sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+}
+
+function inFolder(folder: string, name: string): string {
+	const f = normalizePath(folder || '/');
+	return normalizePath(f === '/' ? name : `${f}/${name}`);
+}
 
 /** The default templates, as the plugin uses them with these settings (the card template with or without its Decklist). */
 export function defaultTemplates(settings: Pick<MtgCardPrimersSettings, 'primerDecklist'>): { card: string; deck: string } {
@@ -61,13 +87,18 @@ export const TEMPLATES: TemplateInfo[] = [
 ];
 
 /**
- * Saves one of the plugin's templates as a new note in Templates/ ("Name.md", then "Name 2.md"...),
+ * Saves one of the plugin's templates as a new note in the folder ("Name.md", then "Name 2.md"...),
  * and points the card or deck template setting at it if that setting is empty.
  */
-export async function createTemplate(app: App, settings: MtgCardPrimersSettings, template: TemplateInfo): Promise<{ file: TFile; linked: boolean }> {
-	await ensureFolder(app, TEMPLATES_FOLDER);
-	let path = normalizePath(`${TEMPLATES_FOLDER}/${template.name}.md`);
-	for (let i = 2; app.vault.getAbstractFileByPath(path); i++) path = normalizePath(`${TEMPLATES_FOLDER}/${template.name} ${i}.md`);
+export async function createTemplate(
+	app: App,
+	settings: MtgCardPrimersSettings,
+	template: TemplateInfo,
+	folder: string,
+): Promise<{ file: TFile; linked: boolean }> {
+	await ensureFolder(app, normalizePath(folder || '/'));
+	let path = inFolder(folder, `${template.name}.md`);
+	for (let i = 2; app.vault.getAbstractFileByPath(path); i++) path = inFolder(folder, `${template.name} ${i}.md`);
 	const file = await app.vault.create(path, template.text(settings));
 	const key = template.kind === 'card' ? 'templatePath' : 'deckTemplatePath';
 	const linked = !settings[key];
@@ -82,18 +113,19 @@ export async function createTemplate(app: App, settings: MtgCardPrimersSettings,
 export async function createTemplateNotes(
 	app: App,
 	settings: MtgCardPrimersSettings,
+	folder: string,
 ): Promise<{ card: TFile; deck: TFile; created: number; linked: number }> {
 	const texts = defaultTemplates(settings);
 	let created = 0;
 	const note = async (path: string, text: string): Promise<TFile> => {
 		const existing = app.vault.getFileByPath(path);
 		if (existing) return existing;
-		await ensureFolder(app, path.slice(0, path.lastIndexOf('/')));
+		await ensureFolder(app, normalizePath(folder || '/'));
 		created++;
 		return app.vault.create(path, text);
 	};
-	const card = await note(TEMPLATE_NOTES.card, texts.card);
-	const deck = await note(TEMPLATE_NOTES.deck, texts.deck);
+	const card = await note(inFolder(folder, TEMPLATE_NOTES.card), texts.card);
+	const deck = await note(inFolder(folder, TEMPLATE_NOTES.deck), texts.deck);
 	let linked = 0;
 	if (!settings.templatePath) {
 		settings.templatePath = card.path;

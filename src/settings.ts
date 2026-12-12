@@ -36,7 +36,7 @@ const DECKLIST_DESC =
 	'Adds a Decklist section to the default template, with an mtg-deck block that starts with the card ' +
 	'(as commander when it can be one). Custom templates can use {{decklist}} instead.';
 const TEMPLATE_NOTES_DESC =
-	'Saves the default card and deck templates as notes in Templates/ to see and edit them, ' +
+	'Saves the default card and deck templates as notes, in a folder you pick, to see and edit them, ' +
 	'and uses them for the templates above that are empty.';
 const PRINTING_DESC =
 	'Which printing goes into the frontmatter and the image. "As given" uses the set/number from the line ' +
@@ -88,7 +88,7 @@ export class MtgCardPrimersSettingTab extends PluginSettingTab {
 				desc: TEMPLATE_NOTES_DESC,
 				aliases: ['default template', 'templates'],
 				action: () =>
-					void this.plugin.createTemplateNotes().then(() => {
+					this.plugin.createTemplateNotes(() => {
 						// Show the template paths it filled in. Only 1.13+ runs this action.
 						if (requireApiVersion('1.13.0')) this.update();
 					}),
@@ -200,10 +200,7 @@ export class MtgCardPrimersSettingTab extends PluginSettingTab {
 			.setName('Create template notes')
 			.setDesc(TEMPLATE_NOTES_DESC)
 			.addButton((b) =>
-				b.setButtonText('Create').onClick(async () => {
-					await this.plugin.createTemplateNotes();
-					this.renderLegacy();
-				}),
+				b.setButtonText('Create').onClick(() => this.plugin.createTemplateNotes(() => this.renderLegacy())),
 			);
 
 		new Setting(containerEl)

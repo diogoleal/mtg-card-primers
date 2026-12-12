@@ -9,9 +9,9 @@ import { cardImageMarkdown, cardTextMarkdown, setSymbolToken } from './insert';
 import { configureSetLookup, replaceManaInElement } from './mana';
 import { removeRarityGradients } from './svg';
 import { manaLivePreview } from './mana-editor';
-import { CardSuggestModal, confirm, PrintSuggestModal, SymbolSuggestModal, TemplateSuggestModal } from './modal';
+import { CardSuggestModal, confirm, FolderSuggestModal, PrintSuggestModal, SymbolSuggestModal, TemplateSuggestModal } from './modal';
 import { parseMoxfieldLine, type CardQuery } from './moxfield';
-import { createDeckPrimer, createPrimer, createTemplate, createTemplateNotes, findPrimerByOracleId, type TemplateInfo } from './primers';
+import { createDeckPrimer, createPrimer, createTemplate, createTemplateNotes, findPrimerByOracleId, templateFolders, type TemplateInfo } from './primers';
 import { ScryfallClient } from './scryfall';
 import { renderSwapBlock, SWAP_BLOCKS } from './swap-view';
 import { renderHandBlock } from './hand-view';
@@ -52,7 +52,7 @@ export default class MtgCardPrimersPlugin extends Plugin {
 		this.addCommand({
 			id: 'create-template',
 			name: 'Create template note',
-			callback: () => new TemplateSuggestModal(this.app, (t) => void this.createTemplate(t)).open(),
+			callback: () => new TemplateSuggestModal(this.app, (t) => this.pickTemplateFolder(`Save “${t.name}” in…`, (folder) => void this.createTemplate(t, folder))).open(),
 		});
 
 		this.addCommand({
@@ -393,9 +393,9 @@ export default class MtgCardPrimersPlugin extends Plugin {
 	}
 
 	/** One of the plugin's templates as a new note in Templates/, used by its template setting if that one is empty. */
-	async createTemplate(template: TemplateInfo): Promise<void> {
+	async createTemplate(template: TemplateInfo, folder: string): Promise<void> {
 		try {
-			const { file, linked } = await createTemplate(this.app, this.settings, template);
+			const { file, linked } = await createTemplate(this.app, this.settings, template, folder);
 			if (linked) await this.saveSettings();
 			const setting = template.kind === 'card' ? 'Template' : 'Deck primer template';
 			const used = linked ? `; new ${template.kind} primers now use it` : `. To use it, pick it in "${setting}" in the settings`;
@@ -406,14 +406,23 @@ export default class MtgCardPrimersPlugin extends Plugin {
 		}
 	}
 
-	/** The default templates as notes in Templates/, used from now on by the template settings left empty. */
-	async createTemplateNotes(): Promise<void> {
+	/** Asks for the folder new template notes go in. */
+	pickTemplateFolder(placeholder: string, onPick: (folder: string) => void): void {
+		new FolderSuggestModal(this.app, templateFolders(this.app, this.settings), onPick, placeholder).open();
+	}
+
+	/** Asks for a folder, then saves the two default templates there; `done` runs once they are saved. */
+	createTemplateNotes(done?: () => void): void {
+		this.pickTemplateFolder('Save the default templates in…', (folder) => void this.saveTemplateNotes(folder).then(done));
+	}
+
+	private async saveTemplateNotes(folder: string): Promise<void> {
 		try {
-			const { card, created, linked } = await createTemplateNotes(this.app, this.settings);
+			const { card, created, linked } = await createTemplateNotes(this.app, this.settings, folder);
 			if (linked) await this.saveSettings();
 			const made = created ? `${created} template note${created > 1 ? 's' : ''} created` : 'The template notes already exist';
 			const used = linked ? '; new primers now use them' : '';
-			new Notice(`${made} in ${card.parent?.path ?? 'Templates'}${used}.`);
+			new Notice(`${made} in ${card.parent?.path ?? folder}${used}.`);
 			await this.openFile(card);
 		} catch (e) {
 			new Notice(`Could not create the template notes: ${e instanceof Error ? e.message : String(e)}`);

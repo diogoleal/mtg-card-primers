@@ -179,7 +179,7 @@ Want to see every block in one note? [example-primer.md](docs/example-primer.md)
 ## Privacy and permissions
 
 - **Network:** card data, images and symbols come from [Scryfall](https://scryfall.com) (`api.scryfall.com`, `svgs.scryfall.io`). Only card names, set codes and collector numbers are sent. Nothing from your notes is uploaded, and there is no telemetry.
-- **Vault files:** the plugin only looks through the notes in its two folders, **Primers folder** and **Deck primers folder** (with their subfolders). There it reads the frontmatter (from Obsidian's metadata cache) to find the primer for a card (`mtg_oracle_id`, `mtg_name`) and the deck note for a commander (`mtg_commander`). It does not list or read notes in other folders, and nothing leaves your device.
+- **Vault files:** the plugin only looks through the notes in its two folders, **Primers folder** and **Deck primers folder** (with their subfolders). There it reads the frontmatter (from Obsidian's metadata cache) to find the primer for a card (`mtg_oracle_id`, `mtg_name`) and the deck note for a commander (`mtg_commander`). It does not list or read notes in other folders, and nothing leaves your device. **Create template note** lists the vault's folder names (not their notes) so you can pick where the template goes.
 - **Clipboard:** the plugin only writes to it, when you click **Copy** in *Export primer to Moxfield*. It never reads the clipboard.
 
 ## License
