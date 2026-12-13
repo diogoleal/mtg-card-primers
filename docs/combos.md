@@ -240,7 +240,7 @@ result:
 | Words | Icon | Colour |
 |---|---|---|
 | win, wins, victory, vitória, vence | trophy | gold |
-| kill, damage, drain, ping, burn, lose life, mata, dano, dreno | swords | red |
+| kill, damage, drain, ping, burn, lose life, lifeloss, mata, dano, dreno | swords | red |
 | mana | gem | blue |
 | life, lifegain, lifelink, vida | heart | green |
 | death, dies, sacrifice, morte, morre | skull | purple |
@@ -262,6 +262,26 @@ If there is no `result:` line, the **bold** text in the numbered steps becomes t
 ## In the decklist
 
 A decklist (`mtg-deck`) in the same note marks the cards that belong to a combo and lists the note's combos under the curve, with the pieces the deck lacks struck out. See [Decklists](decklists.md).
+
+## Find combos on Commander Spellbook
+
+The plugin can look up combos on [Commander Spellbook](https://commanderspellbook.com/) and add them to the note as `mtg-combo` blocks. It asks only when you click or run a command:
+
+| Where | What it finds |
+|---|---|
+| **Find combos** button, under a decklist | the combos of that deck |
+| **Find combos in the decklist** command | the same, for the note's first `mtg-deck` block |
+| **Find combos with a card** command | the 100 most played combos that use the card you pick |
+
+For a deck, the window shows:
+
+- **In the deck:** the combos with every piece in the deck (the commander, companion and main deck; not the sideboard).
+- **One card away:** the combos that need one more piece, in the deck's colours. The piece the deck lacks is marked *not in the deck*. A piece in italics, like *Creature with Undying*, is any card of that kind.
+- **Bracket:** Commander Spellbook's estimate of the [bracket](symbols.md), like *3–4+*, with what weighs on it: game changers, two-card combos, extra turns and mass land denial. It is a hint, not a ruling: the plan of the deck and the table count too.
+
+Type in the filter to keep only the combos with a card or a result (`ashnod`, `infinite mana`), open *How it works* for the prerequisites and steps, and hover a card to see it.
+
+**Add to note** writes the combo as a block: the pieces in the zones where they start, the main results as `keyword:`, the others as `result:`, and the prerequisites, steps and a link to the source under `how:`. The block goes after the last combo of the note, or else under its *Combos* heading, after the decklist, or at the end. From there it is yours to edit. A combo that the note already has shows *In the note*.
 
 ## Note format
 

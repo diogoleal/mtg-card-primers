@@ -152,6 +152,7 @@ test('keywords: highlighted at the top, with icon and colour', () => {
 	assert.deepEqual(combo.keywords, ['mana infinita', 'ganho de vida', 'mata todos os oponentes', 'vitória']);
 	assert.deepEqual(combo.keywords.map((k) => comboStyle(k).tone), ['mana', 'life', 'damage', 'win']);
 	assert.equal(comboStyle('infinite drain').tone, 'damage');
+	assert.equal(comboStyle('infinite lifeloss').tone, 'damage');
 	assert.equal(comboStyle('infinite tokens').icon, 'copy');
 	assert.equal(comboStyle('lock').tone, 'other');
 	// A keyword line ends a "how:" explanation.

@@ -85,6 +85,8 @@ Own one Blackblade Reforged for three decks? List the card and the decks that sh
 
 The `mtg-combo` block draws a combo the way it sits on the table: each card in its zone (battlefield, graveyard, stack…), with sacrificed and tapped cards marked, targets and tokens. Add the result, how it works and its weak points, in Markdown.
 
+**Find combos** looks up the combos of a deck on [Commander Spellbook](https://commanderspellbook.com), the ones it is one card away from and a bracket estimate. Add the ones you want to the note with a click.
+
 ![A combo with each card in its zone: sacrificed cards marked, a target, results and how it works](https://raw.githubusercontent.com/diogoleal/mtg-card-primers/main/docs/images/combo.png)
 
 ### Games
@@ -122,6 +124,7 @@ Everything is a command away: open the palette (`Ctrl/Cmd+P`) and type **mtg**.
 | **Insert card block** | A card, in the edition you pick |
 | **Insert decklist** | A decklist block. Paste a list from Moxfield, select it and run the command to put it inside |
 | **Insert combo** | A combo block with its fields ready to fill in |
+| **Find combos in the decklist** / **Find combos with a card** | Combos from Commander Spellbook, to add to the note, and a bracket estimate for the deck |
 | **Insert opening hand** | An opening hand with `keep` and `why:` |
 | **Insert sideboard guide** · **Insert deck changes log** | A sideboard plan, or a log of changes that starts with today's date |
 | **Insert shared card** | A card and the decks that share it |
@@ -178,7 +181,9 @@ Want to see every block in one note? [example-primer.md](docs/example-primer.md)
 
 ## Privacy and permissions
 
-- **Network:** card data, images and symbols come from [Scryfall](https://scryfall.com) (`api.scryfall.com`, `svgs.scryfall.io`). Only card names, set codes and collector numbers are sent. Nothing from your notes is uploaded, and there is no telemetry.
+- **Network:** card data, images and symbols come from [Scryfall](https://scryfall.com) (`api.scryfall.com`, `svgs.scryfall.io`). Only card names, set codes and collector numbers are sent.
+- **Find combos:** asks [Commander Spellbook](https://commanderspellbook.com) (`backend.commanderspellbook.com`), only when you click the button or run the command. It sends the names and quantities of the deck's cards and which one is the commander, or the name of the card you picked.
+- Nothing else from your notes is uploaded, and there is no telemetry.
 - **Vault files:** the plugin only looks through the notes in its two folders, **Primers folder** and **Deck primers folder** (with their subfolders). There it reads the frontmatter (from Obsidian's metadata cache) to find the primer for a card (`mtg_oracle_id`, `mtg_name`) and the deck note for a commander (`mtg_commander`). It does not list or read notes in other folders, and nothing leaves your device. **Create template note** lists the vault's folder names (not their notes) so you can pick where the template goes.
 - **Clipboard:** the plugin only writes to it, when you click **Copy** in *Export primer to Moxfield*. It never reads the clipboard.
 

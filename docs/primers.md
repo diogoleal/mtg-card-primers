@@ -18,6 +18,8 @@ All commands are in the command palette (`Ctrl/Cmd+P`):
 | **Insert set symbol** | Inserts the set symbol of the edition you pick. |
 | **Insert card block** | Card search, then an [`mtg-card`](#mtg-card-block) block for that card and edition. |
 | **Insert decklist** | An [`mtg-deck`](decklists.md) block. Paste a list, select it and run the command to put it inside the block. |
+| **Find combos in the decklist** | The deck's combos on Commander Spellbook, the ones a card away and a bracket estimate. See [Combos](combos.md#find-combos-on-commander-spellbook). |
+| **Find combos with a card** | Same, for the combos that use one card. |
 | **Insert combo** | An empty [`mtg-combo`](combos.md) block, or the selected lines inside one. |
 | **Insert opening hand** | An [`mtg-hand`](hands.md) block with `keep` and `why:`, the cursor where the cards go. |
 | **Insert sideboard guide** | An [`mtg-sideboard`](sideboard.md) block with a `vs. …:` matchup to name. |

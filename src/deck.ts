@@ -21,6 +21,7 @@ import type MtgCardPrimersPlugin from './main';
 import { PrintSuggestModal } from './modal';
 import { draw, HAND_SIZE, keep, libraryOf, mulligan, newHand, toggleBottom, type Playtest } from './playtest';
 import { frontFaceName } from './moxfield';
+import { openDeckCombos } from './spellbook-view';
 
 /** A decklist line with its Scryfall card (null when Scryfall has no such card). */
 interface DeckCard {
@@ -115,7 +116,8 @@ export async function renderDeckBlock(
 	const commanders = sections.find((s) => s.name === 'Commander')?.cards ?? [];
 	renderCommanderArt(plugin, header, commanders, ctx.sourcePath);
 	const titleEl = header.createDiv({ cls: 'mtg-deck-title' });
-	titleEl.createSpan({ text: deck.title ?? (commanders.map((c) => frontFaceName(c.name)).join(' & ') || 'Decklist') });
+	const title = deck.title ?? (commanders.map((c) => frontFaceName(c.name)).join(' & ') || 'Decklist');
+	titleEl.createSpan({ text: title });
 	for (const c of commanders) {
 		if (c.manaCost) appendManaText(titleEl.createSpan({ cls: 'mtg-deck-title-cost' }), c.manaCost.split(' // ')[0] ?? '');
 	}
@@ -191,6 +193,14 @@ export async function renderDeckBlock(
 	renderCurve(root, main);
 	const combosEl = root.createDiv({ cls: 'mtg-deck-combos' });
 
+	// Asks Commander Spellbook only when clicked.
+	const findCombos = () => {
+		const file = plugin.app.vault.getFileByPath(ctx.sourcePath);
+		if (!file) return;
+		const cards = main.map((c) => ({ name: c.name, quantity: c.entry.quantity, commander: commanders.includes(c) }));
+		openDeckCombos(plugin, file, title, () => Promise.resolve(cards));
+	};
+
 	// Drawn once the note's combos are read, and again when they change.
 	const child = new MarkdownRenderChild(root);
 	ctx.addChild(child);
@@ -204,7 +214,7 @@ export async function renderDeckBlock(
 		combos = await loadCombos(plugin, blocks, main.map((c) => c.name));
 		marks = comboCards(combos);
 		show(view);
-		renderCombos(combosEl, combos);
+		renderCombos(combosEl, combos, findCombos);
 	};
 	child.registerEvent(
 		plugin.app.metadataCache.on('changed', (file) => {
@@ -599,13 +609,25 @@ function comboMark(parent: HTMLElement, combos: DeckCombo[] | undefined): void {
 	setIcon(mark, 'infinity');
 }
 
-/** "Combos" under the decklist: each combo with what it does and its pieces; the ones the deck lacks are struck out. */
-function renderCombos(el: HTMLElement, combos: DeckCombo[]): void {
+/**
+ * "Combos" under the decklist: each combo with what it does and its pieces; the ones the deck lacks are struck out.
+ * The button looks for more on Commander Spellbook.
+ */
+function renderCombos(el: HTMLElement, combos: DeckCombo[], findCombos: () => void): void {
 	el.empty();
-	if (!combos.length) return;
-	const heading = el.createDiv({ cls: 'mtg-deck-group-title' });
+	const heading = el.createDiv({ cls: 'mtg-deck-group-title mtg-deck-combos-title' });
 	heading.createSpan({ text: 'Combos' });
-	heading.createSpan({ cls: 'mtg-deck-group-count', text: String(combos.length) });
+	if (combos.length) heading.createSpan({ cls: 'mtg-deck-group-count', text: String(combos.length) });
+	const find = heading.createEl('button', {
+		cls: 'mtg-deck-find-combos',
+		text: 'Find combos',
+		attr: { title: "Sends the deck's card names to Commander Spellbook" },
+	});
+	find.addEventListener('click', (e) => {
+		e.preventDefault();
+		e.stopPropagation(); // Live Preview: don't move the cursor into the block
+		findCombos();
+	});
 	for (const combo of combos) {
 		const row = el.createDiv({ cls: `mtg-deck-combo is-${combo.tone}${combo.complete ? '' : ' is-incomplete'}` });
 		setIcon(row.createSpan({ cls: 'mtg-deck-combo-icon' }), combo.icon);

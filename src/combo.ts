@@ -568,7 +568,7 @@ export type Tone = 'win' | 'damage' | 'mana' | 'life' | 'death' | 'tokens' | 'ca
 // First match wins: "drain each opponent" is damage, "ganho de vida" is life.
 const STYLE_RULES: [RegExp, string, Tone][] = [
 	[/\b(win|wins|victory|vit[oó]ria|vence|ganha o jogo)/, 'trophy', 'win'],
-	[/\b(kill|kills|mata|damage|dano|drain|dreno|ping|lose life|perde vida|perdem vida|burn)/, 'swords', 'damage'],
+	[/\b(kill|kills|mata|damage|dano|drain|dreno|ping|lose life|lifeloss|life loss|perde vida|perdem vida|burn)/, 'swords', 'damage'],
 	[/\bmana\b/, 'gem', 'mana'],
 	[/\b(life|lifegain|vida|lifelink)/, 'heart', 'life'],
 	[/\b(death|dies|die|morte|mortes|morre|sacrific)/, 'skull', 'death'],

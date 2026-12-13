@@ -78,6 +78,11 @@
 	filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.35));
 }
 
+/* Over a dialog too ("Find combos"), which sits above popovers. */
+.modal-container ~ .mtg-card-popup {
+	z-index: calc(var(--layer-modal) + 1);
+}
+
 .mtg-card-popup img {
 	display: block;
 	width: 100%;
@@ -2722,6 +2727,167 @@ img.mtg-mana.mtg-mana-glyph {
 .mtg-deck-combo-piece.is-missing {
 	color: var(--text-faint);
 	text-decoration: line-through;
+}
+
+.mtg-deck-combos-title {
+	align-items: center;
+	margin-bottom: 0;
+}
+
+button.mtg-deck-find-combos {
+	height: auto;
+	margin-left: auto;
+	padding: 2px var(--size-4-3);
+	font-size: var(--font-ui-small);
+	text-transform: none;
+	letter-spacing: normal;
+}
+
+/* "Find combos": the answer of Commander Spellbook. */
+.mtg-spellbook-modal {
+	width: min(820px, 94vw);
+}
+
+.mtg-spellbook-status,
+.mtg-spellbook-credit {
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
+.mtg-spellbook-status {
+	padding: var(--size-4-4) 0;
+}
+
+.mtg-spellbook-credit {
+	margin-top: var(--size-4-3);
+}
+
+.mtg-spellbook-bracket {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--size-4-2);
+	margin-top: var(--size-4-1);
+	color: var(--text-muted);
+}
+
+.mtg-spellbook-bracket-range {
+	padding: 0 var(--size-4-2);
+	border-radius: var(--radius-s);
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+	font-weight: var(--font-semibold);
+}
+
+.mtg-spellbook-reasons {
+	margin: var(--size-4-1) 0 0;
+	padding-left: var(--size-4-5);
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
+.mtg-spellbook-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--size-4-2);
+	margin: var(--size-4-3) 0;
+}
+
+.mtg-spellbook-bar .mtg-deck-toggle {
+	margin-left: 0;
+}
+
+.mtg-spellbook-bar input[type='search'] {
+	flex: 1 1 200px;
+}
+
+.mtg-spellbook-list {
+	display: flex;
+	flex-direction: column;
+	gap: var(--size-4-2);
+	max-height: 55vh;
+	overflow-y: auto;
+}
+
+.mtg-spellbook-combo {
+	flex: none;
+	padding: var(--size-4-2) var(--size-4-3);
+	border-radius: var(--radius-s);
+	background: var(--background-secondary);
+}
+
+.mtg-spellbook-head {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--size-4-3);
+}
+
+.mtg-spellbook-pieces {
+	flex: 1;
+	font-weight: var(--font-semibold);
+}
+
+.mtg-spellbook-pieces .internal-link {
+	color: var(--text-normal);
+	text-decoration: none;
+	cursor: default;
+}
+
+.mtg-spellbook-pieces .internal-link.is-missing {
+	color: var(--text-accent);
+}
+
+.mtg-spellbook-missing {
+	margin-left: var(--size-2-2);
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+	font-weight: var(--font-normal);
+}
+
+.mtg-spellbook-template {
+	font-style: italic;
+	font-weight: var(--font-normal);
+}
+
+button.mtg-spellbook-add {
+	flex: none;
+	height: auto;
+	padding: 2px var(--size-4-3);
+	font-size: var(--font-ui-small);
+}
+
+.mtg-spellbook-results.mtg-deck-combos {
+	flex-direction: row;
+	flex-wrap: wrap;
+	gap: var(--size-2-3);
+	margin-top: var(--size-4-1);
+}
+
+.mtg-spellbook-result {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--size-2-2);
+}
+
+.mtg-spellbook-result .mtg-deck-combo-icon {
+	padding: 0;
+}
+
+.mtg-spellbook-result .mtg-deck-combo-icon svg {
+	width: 12px;
+	height: 12px;
+}
+
+.mtg-spellbook-details {
+	margin-top: var(--size-4-1);
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+}
+
+button.mtg-spellbook-more {
+	flex: none;
+	align-self: center;
 }
 
 /* Decklist, Hand view: a sample hand from the deck, between the command zone and the library. */

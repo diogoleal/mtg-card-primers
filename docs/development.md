@@ -42,6 +42,13 @@ The note templates live in [`templates/`](../templates) as plain Markdown. esbui
 - Tokens in `mtg-combo` blocks are looked up with `/cards/search` (`t:token`, name, power/toughness, colours), once per token per session.
 - Only card lookups are sent to Scryfall: what you type in the search, the names of links you hover, card and token names in `mtg-card`, `mtg-deck`, `mtg-combo`, `mtg-hand`, `mtg-shared`, `mtg-sideboard` and `mtg-changes` blocks, set codes and card ids. Note contents are never sent.
 
+## How the plugin uses Commander Spellbook
+
+- Only for **Find combos** (the button and the two commands), never while a note is drawn. The client is `src/spellbook-client.ts`; reading the answers and writing the block is in `src/spellbook.ts`.
+- A deck takes two requests, with the card names and quantities: `/estimate-bracket` (the bracket and the deck's combos) and `/find-my-combos` (the combos a card away). Multi-face cards go with their full name (`Fire // Ice`): the API skips them otherwise.
+- A card takes one request to `/variants/`.
+- Answers are cached in memory for the session. Failed requests are not.
+
 ## Tests
 
 ```bash
@@ -64,6 +71,7 @@ Unit tests (`node:test`, no dependencies) cover:
 - the Markdown built by the insert commands
 - the sample hand (shuffle, London mulligan, draws)
 - the combos of a decklist (the note's `mtg-combo` blocks matched against its cards)
+- the combos from Commander Spellbook (the block they become, where it goes in the note, the bracket hint)
 - the templates in `templates/` (known placeholders, closed comments, blocks that parse)
 - the Moxfield export (links, symbols, callouts, tables and each block)
 - the code blocks the block commands write (`Insert decklist`, `Insert opening hand`…) and where they put the cursor

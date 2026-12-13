@@ -13,6 +13,8 @@ import { CardSuggestModal, confirm, FolderSuggestModal, PrintSuggestModal, Symbo
 import { parseMoxfieldLine, type CardQuery } from './moxfield';
 import { createDeckPrimer, createPrimer, createTemplate, createTemplateNotes, findPrimerByOracleId, templateFolders, type TemplateInfo } from './primers';
 import { ScryfallClient } from './scryfall';
+import { SpellbookClient } from './spellbook-client';
+import { openCardCombos, openNoteDeckCombos } from './spellbook-view';
 import { renderSwapBlock, SWAP_BLOCKS } from './swap-view';
 import { renderHandBlock } from './hand-view';
 import { renderSharedBlock } from './shared-view';
@@ -24,12 +26,14 @@ import { DEFAULT_SETTINGS, MtgCardPrimersSettings, MtgCardPrimersSettingTab } fr
 export default class MtgCardPrimersPlugin extends Plugin {
 	settings!: MtgCardPrimersSettings;
 	scryfall!: ScryfallClient;
+	spellbook!: SpellbookClient;
 	/** Side panel tab used for primers opened from a decklist; reused for the next card. */
 	private primerLeaf: WorkspaceLeaf | null = null;
 
 	async onload() {
 		await this.loadSettings();
 		this.scryfall = new ScryfallClient(this.manifest.version);
+		this.spellbook = new SpellbookClient(this.manifest.version);
 
 		this.addCommand({
 			id: 'new-card-primer',
@@ -174,6 +178,32 @@ export default class MtgCardPrimersPlugin extends Plugin {
 						if (!line) return;
 						await this.app.vault.process(file, (note) => addGame(note, line));
 						new Notice(`Game logged in ${file.basename}.`);
+					});
+				}
+				return true;
+			},
+		});
+
+		this.addCommand({
+			id: 'find-deck-combos',
+			name: 'Find combos in the decklist (Commander Spellbook)',
+			checkCallback: (checking) => {
+				const file = this.app.workspace.getActiveFile();
+				if (!file || file.extension !== 'md') return false;
+				if (!checking) void openNoteDeckCombos(this, file).catch(showError);
+				return true;
+			},
+		});
+
+		this.addCommand({
+			id: 'find-card-combos',
+			name: 'Find combos with a card (Commander Spellbook)',
+			checkCallback: (checking) => {
+				const file = this.app.workspace.getActiveFile();
+				if (!file || file.extension !== 'md') return false;
+				if (!checking) {
+					this.pickCard('Combos with: name or Moxfield line', async (q) => {
+						openCardCombos(this, file, (await this.scryfall.resolve(q)).name);
 					});
 				}
 				return true;

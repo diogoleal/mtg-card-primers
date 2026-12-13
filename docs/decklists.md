@@ -101,6 +101,8 @@ When the note has [`mtg-combo` blocks](combos.md), the decklist shows which card
 
 Cards are matched by name, as Scryfall knows them: `Anel Solar` in a combo matches `Sol Ring` in the deck, and any one of the options in `A or B` is enough. Tokens are not counted. Change a combo and the decklist updates.
 
+**Find combos** looks for more on Commander Spellbook: the deck's combos, the ones a card away and a bracket estimate. See [Find combos](combos.md#find-combos-on-commander-spellbook).
+
 **Foils**
 
 Add Moxfield's markers to the end of a card line: `*F*` for foil, `*E*` for etched foil. Images and Grid show a moving foil sheen on the card (still when the system reduces motion); Text shows a `foil` or `etched` tag. The same card in foil and non-foil stays on two lines.
