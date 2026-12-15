@@ -277,7 +277,7 @@ For a deck, the window shows:
 
 - **In the deck:** the combos with every piece in the deck (the commander, companion and main deck; not the sideboard).
 - **One card away:** the combos that need one more piece, in the deck's colours. The piece the deck lacks is marked *not in the deck*. A piece in italics, like *Creature with Undying*, is any card of that kind.
-- **Bracket:** Commander Spellbook's estimate of the [bracket](symbols.md), like *3–4+*, with what weighs on it: game changers, two-card combos, extra turns and mass land denial. It is a hint, not a ruling: the plan of the deck and the table count too.
+- **Bracket:** Commander Spellbook's estimate of the [bracket](symbols.md), like *3–4+*, with what weighs on it: game changers, two-card combos, extra turns and mass land denial. A deck with a two-card combo shows *4+*, since brackets 1 to 3 allow none since the [December 14, 2026 update](https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-december-14-2026). It is a hint, not a ruling: the plan of the deck and the table count too.
 
 Type in the filter to keep only the combos with a card or a result (`ashnod`, `infinite mana`), open *How it works* for the prerequisites and steps, and hover a card to see it.
 

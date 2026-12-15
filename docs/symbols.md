@@ -75,11 +75,13 @@ Mark the Commander bracket (1–5) of a card, combo or deck anywhere in a note:
 | Write | Result |
 |---|---|
 | `[BRACKET 1]` or `[B1]` | BRACKET 1 · Exhibition |
-| `[BRACKET 2]` or `[B2]` | BRACKET 2 · Core |
-| `[BRACKET 3]` or `[B3]` | BRACKET 3 · Upgraded |
-| `[BRACKET 4]` or `[B4]` | BRACKET 4 · Optimized |
-| `[BRACKET 5]` or `[B5]` | BRACKET 5 · cEDH |
+| `[BRACKET 2]` or `[B2]` | BRACKET 2 · Battlecruiser |
+| `[BRACKET 3]` or `[B3]` | BRACKET 3 · Clash |
+| `[BRACKET 4]` or `[B4]` | BRACKET 4 · High-Power |
+| `[BRACKET 5]` or `[B5]` | BRACKET 5 · Unlimited |
 | `[BRACKET 2-3]` or `[B2-3]` | BRACKET 2–3 (a range) |
+
+The names are the ones of the [December 14, 2026 update](https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-december-14-2026), where the old brackets 4 and 5 became the new bracket 5. Notes keep the number you wrote, so a `[B4]` written before the update now reads *High-Power*: check whether the deck belongs in 5.
 
 Each bracket has its own colour, from blue (1) to red (5), and works in light and dark themes and offline.
 The short form needs an uppercase `B` (`[b3]` stays as text). Links and code are ignored, the same as for the other symbols.

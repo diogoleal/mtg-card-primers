@@ -29,7 +29,13 @@ export interface ExportNeeds {
 	links: string[];
 }
 
-const BRACKET_NAMES: Record<string, string> = { '1': 'Exhibition', '2': 'Core', '3': 'Upgraded', '4': 'Optimized', '5': 'cEDH' };
+const BRACKET_NAMES: Record<string, string> = {
+	'1': 'Exhibition',
+	'2': 'Battlecruiser',
+	'3': 'Clash',
+	'4': 'High-Power',
+	'5': 'Unlimited',
+};
 const FENCE = /^(\s*)(`{3,}|~{3,})\s*([\w-]*)/;
 const CALLOUT = /^>\s*\[!([\w-]+)\]([+-]?)\s*(.*)$/;
 const HEADING = /^(#{1,6})\s+(.*)$/;

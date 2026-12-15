@@ -186,7 +186,7 @@ export default class MtgCardPrimersPlugin extends Plugin {
 
 		this.addCommand({
 			id: 'find-deck-combos',
-			name: 'Find combos in the decklist (Commander Spellbook)',
+			name: 'Find combos in the decklist',
 			checkCallback: (checking) => {
 				const file = this.app.workspace.getActiveFile();
 				if (!file || file.extension !== 'md') return false;
@@ -197,7 +197,7 @@ export default class MtgCardPrimersPlugin extends Plugin {
 
 		this.addCommand({
 			id: 'find-card-combos',
-			name: 'Find combos with a card (Commander Spellbook)',
+			name: 'Find combos with a card',
 			checkCallback: (checking) => {
 				const file = this.app.workspace.getActiveFile();
 				if (!file || file.extension !== 'md') return false;

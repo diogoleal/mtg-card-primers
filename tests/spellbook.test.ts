@@ -137,8 +137,11 @@ test('the bracket hint says what weighs on it', () => {
 			{ combo: skeleton, relevant: true, arguablyTwoCard: false },
 		],
 	});
-	assert.equal(hint.range, '3–4+');
+	// Brackets 1 to 3 allow no two-card combos (December 14, 2026 update).
+	assert.equal(hint.range, '4+');
 	assert.deepEqual(hint.reasons, ['1 game changer: Demonic Tutor', '1 two-card combo: Exquisite Blood + Sanguine Bond']);
+	assert.equal(bracketHint({ bracketTag: 'S', cards: [], combos: [{ combo: skeleton, relevant: true, arguablyTwoCard: false }] }).range, '3–4+');
+	assert.equal(bracketHint({ bracketTag: 'R', cards: [], combos: [{ combo: pair, relevant: true, arguablyTwoCard: true }] }).meaning, 'fits bracket 4 and up');
 	assert.equal(bracketHint({ bracketTag: 'B', cards: [], combos: [] }).range, null);
 	assert.equal(bracketHint({ bracketTag: '?', cards: [], combos: [] }).range, null);
 });

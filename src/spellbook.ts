@@ -66,6 +66,8 @@ const BRACKETS: Record<string, [string | null, string]> = {
 	B: [null, 'has cards that are banned in Commander'],
 };
 
+const TWO_CARD_COMBO = 'has a two-card combo, so bracket 4 and up';
+
 const ZONES: Record<string, string> = { B: 'battlefield', H: 'hand', G: 'graveyard', C: 'command zone', E: 'exile', L: 'library' };
 const ZONE_ORDER = ['command zone', 'battlefield', 'hand', 'graveyard', 'exile', 'library'];
 
@@ -94,6 +96,8 @@ export function bracketHint(estimate: SpellbookEstimate): BracketHint {
 	if (pairs.length) reasons.push(`${pairs.length} two-card ${pairs.length === 1 ? 'combo' : 'combos'}: ${pairs.join(', ')}`);
 	cards('extraTurn', 'extra turn card', 'extra turn cards');
 	cards('massLandDenial', 'mass land denial card', 'mass land denial cards');
+	// Since the December 14, 2026 update, brackets 1 to 3 allow no two-card combos at all.
+	if (range && pairs.length && Number(range[0]) < 4) return { range: '4+', meaning: TWO_CARD_COMBO, reasons };
 	return { range, meaning, reasons };
 }
 

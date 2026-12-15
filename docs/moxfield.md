@@ -14,7 +14,7 @@ Run **Export primer to Moxfield (copy or save)** from the command palette, or ri
 | `[[Other note\|text]]`, `[text](Other note.md)` | the text |
 | `![[image.png]]` (a file in the vault) | left out: Moxfield can't see your vault |
 | `{1}{B}`, `{T}` | kept: Moxfield draws them |
-| `[+1]`, `[LEVEL 1-4]`, `[BRACKET 3]` | `+1`, `LEVEL 1-4`, `Bracket 3 (Upgraded)` |
+| `[+1]`, `[LEVEL 1-4]`, `[BRACKET 3]` | `+1`, `LEVEL 1-4`, `Bracket 3 (Clash)` |
 | `{set:dsc:m}` | left out |
 | `- item`, `- [ ] task` | `* item` |
 | `> quote` | *italic text* |

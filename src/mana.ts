@@ -88,16 +88,16 @@ export function appendSetSymbol(parent: HTMLElement, value: string): void {
 		.catch(fail);
 }
 
-/** Official Commander bracket names (Wizards of the Coast, 2025). */
+/** Official Commander bracket names (Wizards of the Coast, December 14, 2026 update). */
 const BRACKET_NAMES: Record<string, string> = {
 	'1': 'Exhibition',
-	'2': 'Core',
-	'3': 'Upgraded',
-	'4': 'Optimized',
-	'5': 'cEDH',
+	'2': 'Battlecruiser',
+	'3': 'Clash',
+	'4': 'High-Power',
+	'5': 'Unlimited',
 };
 
-/** Commander bracket badge: "3" → "3 · Upgraded", "2-3" → "2–3". Drawn with CSS, works offline. */
+/** Commander bracket badge: "3" → "3 · Clash", "2-3" → "2–3". Drawn with CSS, works offline. */
 export function appendBracket(parent: HTMLElement, value: string): void {
 	const [lo = '', hi] = value.split('-');
 	const names = [lo, hi].filter((n): n is string => !!n).map((n) => `${n} ${BRACKET_NAMES[n] ?? ''}`.trim());

@@ -68,8 +68,8 @@ export const EXTRA_SYMBOLS: readonly (readonly [string, string])[] = [
 	['[LEVEL 1-4]', 'Level up band'],
 	['[LEVEL 5+]', 'Level up: top band'],
 	['[BRACKET 1]', 'Commander bracket 1 · Exhibition'],
-	['[BRACKET 2]', 'Commander bracket 2 · Core'],
-	['[BRACKET 3]', 'Commander bracket 3 · Upgraded'],
-	['[BRACKET 4]', 'Commander bracket 4 · Optimized'],
-	['[BRACKET 5]', 'Commander bracket 5 · cEDH'],
+	['[BRACKET 2]', 'Commander bracket 2 · Battlecruiser'],
+	['[BRACKET 3]', 'Commander bracket 3 · Clash'],
+	['[BRACKET 4]', 'Commander bracket 4 · High-Power'],
+	['[BRACKET 5]', 'Commander bracket 5 · Unlimited'],
 ];

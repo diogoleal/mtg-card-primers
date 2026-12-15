@@ -36,7 +36,7 @@ test('frontmatter, comments, links, embeds and symbols', () => {
 			'*How the deck wins: [[Grist, the Hunger Tide]] and [[Sol Ring]].*',
 			'',
 			'## Summary',
-			'Cast it for {1}{B}{G}, then +1 and **value**. Plays at Bracket 3 (Upgraded).',
+			'Cast it for {1}{B}{G}, then +1 and **value**. Plays at Bracket 3 (Clash).',
 			'See my other note and the docs or [Scryfall](https://scryfall.com).',
 			'',
 			'* a task',
