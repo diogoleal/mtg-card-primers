@@ -79,7 +79,7 @@ export class ImageCache {
 		if (!found) {
 			found = this.svg(SYMBOL_BASE_URL + entry[0])
 				.then(async (text) => {
-					const img = this.doc.createElement('img');
+					const img = createEl('img');
 					img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(text)}`;
 					await img.decode();
 					return img;
@@ -140,7 +140,7 @@ export async function drawDeckImage(
 	const curveTop = bodyTop + body.height + 56;
 	const height = Math.ceil(curveTop + (data.curve.some((n) => n) ? CURVE : 0) + MARGIN);
 
-	const canvas = doc.createElement('canvas');
+	const canvas = createEl('canvas');
 	canvas.width = IMAGE_WIDTH;
 	canvas.height = height;
 	const ctx = canvas.getContext('2d');
