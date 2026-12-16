@@ -103,6 +103,17 @@ Cards are matched by name, as Scryfall knows them: `Anel Solar` in a combo match
 
 **Find combos** looks for more on Commander Spellbook: the deck's combos, the ones a card away and a bracket estimate. See [Find combos](combos.md#find-combos-on-commander-spellbook).
 
+**Export image**
+
+The image button in the decklist's header makes a PNG of the deck to share on Discord, in a group chat or on social media: the commander's art, the title, colour identity and card count, the cards and the mana curve. It is 1600 pixels wide, whatever the width of the note.
+
+- **View:** *Images* (stacks), *Grid* or *Text*, in the decklist's current sort. It starts in the view the block is in (*Images* when it is in *Hand*). *Images* gives the shortest image; *Grid* shows every card whole, so a 100-card deck makes a tall image.
+- **Background:** *Dark* or *Light*. It starts with the theme you use in Obsidian. The bars of the curve and the copy badges (×9) take your accent colour.
+- **Save to vault:** the image goes where Obsidian keeps new attachments (*Settings → Files and links*), named after the deck (`Teysa Karlov Aristocrats.png`, or `… 1.png` when that name is taken). With *Embed in the note* on, `![[…]]` is added right under the decklist.
+- **Copy image** (desktop): copies the PNG to paste anywhere.
+
+Foil and etched cards keep a still shine. Combo marks aren't drawn. The card images are the ones the decklist already shows, from Scryfall; the image is made on your device and nothing else is sent anywhere.
+
 **Foils**
 
 Add Moxfield's markers to the end of a card line: `*F*` for foil, `*E*` for etched foil. Images and Grid show a moving foil sheen on the card (still when the system reduces motion); Text shows a `foil` or `etched` tag. The same card in foil and non-foil stays on two lines.

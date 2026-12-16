@@ -71,6 +71,7 @@ Unit tests (`node:test`, no dependencies) cover:
 - the Markdown built by the insert commands
 - the sample hand (shuffle, London mulligan, draws)
 - the combos of a decklist (the note's `mtg-combo` blocks matched against its cards)
+- the layout of an exported decklist image (stacks, grid, text columns, file name)
 - the combos from Commander Spellbook (the block they become, where it goes in the note, the bracket hint)
 - the templates in `templates/` (known placeholders, closed comments, blocks that parse)
 - the Moxfield export (links, symbols, callouts, tables and each block)

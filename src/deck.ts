@@ -22,6 +22,8 @@ import { PrintSuggestModal } from './modal';
 import { draw, HAND_SIZE, keep, libraryOf, mulligan, newHand, toggleBottom, type Playtest } from './playtest';
 import { frontFaceName } from './moxfield';
 import { openDeckCombos } from './spellbook-view';
+import { DeckImageModal } from './deck-image-view';
+import type { ImageGroup } from './deck-image-layout';
 
 /** A decklist line with its Scryfall card (null when Scryfall has no such card). */
 interface DeckCard {
@@ -190,6 +192,31 @@ export async function renderDeckBlock(
 	buttons.hand.addEventListener('click', (e) => choose('hand', e));
 	show(view);
 
+	const exportButton = controls.createEl('button', {
+		cls: 'clickable-icon mtg-deck-export',
+		attr: { 'aria-label': 'Export image', title: 'Export image (PNG)' },
+	});
+	setIcon(exportButton, 'image-down');
+	exportButton.addEventListener('click', (e) => {
+		e.preventDefault();
+		e.stopPropagation(); // Live Preview: don't move the cursor into the block
+		const file = plugin.app.vault.getFileByPath(ctx.sourcePath);
+		if (!file) return;
+		new DeckImageModal(plugin, {
+			data: {
+				title,
+				colors,
+				count: count(main.map((c) => c.entry)),
+				arts: commanders.flatMap((c) => (c.artUrl ? [c.artUrl] : [])),
+				curve: curveOf(main),
+			},
+			groups: groups.map(imageGroup),
+			view: view === 'hand' ? 'images' : view,
+			file,
+			embed: (text) => insertAfterBlock(plugin, source, el, ctx, text),
+		}).open();
+	});
+
 	renderCurve(root, main);
 	const combosEl = root.createDiv({ cls: 'mtg-deck-combos' });
 
@@ -293,6 +320,47 @@ export async function editBlock(
 		console.warn('[mtg-card-primers] could not update the block', e);
 		return false;
 	}
+	return done;
+}
+
+/**
+ * Adds text on its own line right after this block's closing fence (the exported image's embed).
+ * False when the block can't be located safely, as for editBlock.
+ */
+export async function insertAfterBlock(
+	plugin: MtgCardPrimersPlugin,
+	source: string,
+	el: HTMLElement,
+	ctx: MarkdownPostProcessorContext,
+	text: string,
+): Promise<boolean> {
+	const info = ctx.getSectionInfo(el);
+	const file = plugin.app.vault.getFileByPath(ctx.sourcePath);
+	if (!info || !file) return false;
+	const normalize = (t: string) => t.replace(/\r/g, '').trim();
+	const isBlock = (lines: string[]) =>
+		/^\s*(```|~~~)\s*mtg-deck\b/.test(lines[info.lineStart] ?? '') &&
+		normalize(lines.slice(info.lineStart + 1, info.lineEnd).join('\n')) === normalize(source);
+
+	const editor = plugin.app.workspace
+		.getLeavesOfType('markdown')
+		.map((leaf) => leaf.view)
+		.find((v): v is MarkdownView => v instanceof MarkdownView && v.file?.path === file.path && v.getMode() === 'source')?.editor;
+	if (editor) {
+		const lines = editor.getValue().split('\n');
+		if (!isBlock(lines)) return false;
+		const end = lines[info.lineEnd] ?? '';
+		editor.replaceRange(`\n${text}`, { line: info.lineEnd, ch: end.length });
+		return true;
+	}
+	let done = false;
+	await plugin.app.vault.process(file, (data) => {
+		const lines = data.split('\n');
+		if (!isBlock(lines)) return data;
+		lines.splice(info.lineEnd + 1, 0, text);
+		done = true;
+		return lines.join('\n');
+	});
 	return done;
 }
 
@@ -573,8 +641,26 @@ function openCard(plugin: MtgCardPrimersPlugin, c: DeckCard, sourcePath: string,
 	void plugin.openPrimer(c.card, newTab ? 'tab' : 'panel');
 }
 
+function curveOf(cards: DeckCard[]): number[] {
+	return manaCurve(cards.map((c) => ({ quantity: c.entry.quantity, manaValue: c.manaValue, group: c.group })));
+}
+
+function imageGroup(group: Group): ImageGroup {
+	return {
+		label: group.label,
+		...(group.featured ? { featured: group.featured } : {}),
+		cards: group.cards.map((c) => ({
+			name: c.name,
+			quantity: c.entry.quantity,
+			manaCost: c.manaCost.split(' // ')[0] ?? '',
+			...(c.imageUrl ? { imageUrl: c.imageUrl } : {}),
+			...(c.entry.finish ? { finish: c.entry.finish } : {}),
+		})),
+	};
+}
+
 function renderCurve(root: HTMLElement, cards: DeckCard[]): void {
-	const curve = manaCurve(cards.map((c) => ({ quantity: c.entry.quantity, manaValue: c.manaValue, group: c.group })));
+	const curve = curveOf(cards);
 	const max = Math.max(...curve);
 	if (max === 0) return;
 	const footer = root.createDiv({ cls: 'mtg-deck-footer' });

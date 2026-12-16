@@ -250,6 +250,13 @@ export class ScryfallClient {
 		return text;
 	}
 
+	/** A card image's bytes (cards.scryfall.io, a CDN), for drawing it on a canvas without CORS trouble. Not cached. */
+	async imageBytes(url: string): Promise<ArrayBuffer> {
+		const res = await requestUrl({ url, headers: { 'User-Agent': this.headers['User-Agent']! }, throw: false });
+		if (res.status >= 400) throw new ScryfallError(`HTTP ${res.status}`, res.status);
+		return res.arrayBuffer;
+	}
+
 	/**
 	 * Resolves a parsed Moxfield line to a card.
 	 * Set + number → exact printing (falls back to the name if that printing is not found).
