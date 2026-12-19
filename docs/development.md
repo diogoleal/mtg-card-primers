@@ -67,7 +67,9 @@ Unit tests (`node:test`, no dependencies) cover:
 - matching card names in other languages
 - file name sanitization
 - link path cleanup
-- the symbol scanner (mana, loyalty, level, set and bracket symbols)
+- the symbol scanner (mana, loyalty, level, set, bracket, card type and Game Changer symbols)
+- the Game Changers of a deck (fast mana, the lowest bracket they allow)
+- the card types on a type line and on decklist group headings
 - the Markdown built by the insert commands
 - the sample hand (shuffle, London mulligan, draws)
 - the combos of a decklist (the note's `mtg-combo` blocks matched against its cards)

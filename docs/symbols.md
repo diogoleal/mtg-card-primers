@@ -1,6 +1,6 @@
 # Symbols and hover previews
 
-Mana, loyalty, level, set and bracket symbols in any note, and card previews when you hover a link.
+Mana, loyalty, level, set, card type and bracket symbols in any note, and card previews when you hover a link.
 
 ![What you write and the symbols you see](images/symbols.png)
 
@@ -13,7 +13,9 @@ Mana, loyalty, level, set and bracket symbols in any note, and card previews whe
 | `[+1]`, `[−2]` / `[-2]`, `[0]`, `[+X]` | loyalty shields |
 | `[LEVEL 1-4]`, `[LEVEL 5+]` | level bands |
 | `{set:dsc}`, `{set:dsc:m}` | set symbol (optionally in a rarity colour) |
+| `{creature}`, `{land}`, `{instant}`… or `{criatura}`, `{terreno}`… | card type symbol |
 | `[BRACKET 3]` / `[B3]`, `[BRACKET 2-3]` / `[B2-3]` | Commander bracket badge |
+| `{gc}` / `{gamechanger}`, `{fastmana}` / `{fast}` | Game Changer and fast mana badges |
 | `[[Sol Ring]]`, `[[Anel Solar]]` | link with a card hover popup |
 | ` ```mtg-deck ` with a decklist inside | decklist viewer (text, images or grid) |
 | ` ```mtg-combo ` with zones and cards | combo with card images, operators, targets and tokens |
@@ -67,6 +69,39 @@ get these symbols automatically. `{T}` (tap), `{Q}` (untap) and `{PW}` (planeswa
 
 The icon comes from Scryfall's set list, fetched once per session. When offline or with an unknown code, the code is shown as text (`DSC`).
 You don't need to look up codes by hand: **Insert set symbol** inserts the right token for the edition you pick.
+
+## Card types
+
+Write a card type between braces and it turns into its symbol, the one Scryfall, Moxfield and Archidekt show:
+
+| Write | Also in Portuguese | Type |
+|---|---|---|
+| `{creature}` | `{criatura}` | Creature |
+| `{planeswalker}` | | Planeswalker |
+| `{battle}` | `{batalha}` | Battle |
+| `{instant}` | `{instantânea}` / `{instantanea}` | Instant |
+| `{sorcery}` | `{feitiço}` / `{feitico}` | Sorcery |
+| `{artifact}` | `{artefato}` | Artifact |
+| `{enchantment}` | `{encantamento}` | Enchantment |
+| `{land}` | `{terreno}` | Land |
+| `{kindred}` | `{tribal}` | Kindred (formerly Tribal) |
+
+Upper or lower case both work (`{Creature}`). The symbols are drawn in the text colour, so they follow the theme, and they are
+part of the plugin, so they work offline. The same symbols appear by themselves in a few places:
+
+- **Decklists:** next to the group headings (Creatures, Instants, Lands…), on the page and in the exported image.
+- **Cards:** before the type line in the `mtg-card` block and the hover popup (`Legendary Artifact Creature` shows both symbols).
+
+`{{land}}` (template syntax) stays as text. When copying to Moxfield, a type symbol becomes its English name.
+The symbols come from the [Mana](https://github.com/andrewgioia/mana) font by Andrew Gioia (SIL Open Font License 1.1);
+the designs are © Wizards of the Coast.
+
+## Game Changers
+
+`{gc}` (or `{gamechanger}`) shows a **GC** badge, and `{fastmana}` (or `{fast}`) a **FAST** badge, for the cards that weigh on the Commander bracket.
+Upper or lower case both work. They are drawn with CSS, so they work offline.
+The `mtg-card` block and the hover popup add these badges by themselves when the card is a Game Changer (and fast mana).
+Decklists count them in the header: see [Decklists](decklists.md), under *Game Changers*.
 
 ## Commander brackets
 

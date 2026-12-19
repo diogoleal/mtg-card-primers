@@ -4,6 +4,7 @@
  * (drawing them from <img> tags would taint the canvas).
  */
 import { MANA_SYMBOLS, SYMBOL_BASE_URL } from './mana-symbols';
+import { CARD_TYPES, GLYPH_HEIGHT, GLYPH_TOP, typeOfGroup, type TypeGlyph } from './card-types';
 import {
 	costSymbols,
 	curveBars,
@@ -22,6 +23,8 @@ export interface DeckImageData {
 	/** Colour identity: "W", "U"… */
 	colors: string[];
 	count: number;
+	/** "2 Game Changers · bracket 3+", after the card count. */
+	gameChangers?: string;
 	/** The commanders' art (Scryfall art_crop). */
 	arts: string[];
 	groups: ImageGroup[];
@@ -211,7 +214,46 @@ async function drawHeader(
 	if (data.colors.length) px += 12;
 	ctx.fillStyle = palette.muted;
 	ctx.font = `500 30px ${font}`;
-	ctx.fillText(`${data.count} cards`, px, py);
+	const cardsText = `${data.count} cards`;
+	ctx.fillText(cardsText, px, py);
+	if (data.gameChangers) {
+		px += ctx.measureText(cardsText).width + 28;
+		px += drawFlags(ctx, ['gc'], px, py, 34, font, 'left') + 10;
+		ctx.fillStyle = palette.muted;
+		ctx.font = `500 30px ${font}`;
+		ctx.fillText(data.gameChangers, px, py);
+	}
+}
+
+const FLAG_STYLE = { gc: { text: 'GC', color: '#b45309' }, fast: { text: 'FAST', color: '#b91c1c' } };
+
+/** Game Changer badges, height h, centred on y, from x to the right (or ending at x). Returns their width. */
+function drawFlags(
+	ctx: CanvasRenderingContext2D,
+	flags: ('gc' | 'fast')[],
+	x: number,
+	y: number,
+	h: number,
+	font: string,
+	from: 'left' | 'right',
+): number {
+	ctx.font = `700 ${Math.round(h * 0.6)}px ${font}`;
+	const widths = flags.map((f) => ctx.measureText(FLAG_STYLE[f].text).width + h * 0.6);
+	const gap = h * 0.15;
+	const total = widths.reduce((a, b) => a + b, 0) + gap * Math.max(0, flags.length - 1);
+	let bx = from === 'left' ? x : x - total;
+	flags.forEach((f, i) => {
+		const bw = widths[i]!;
+		roundRect(ctx, bx, y - h / 2, bw, h, h * 0.2);
+		ctx.fillStyle = FLAG_STYLE[f].color;
+		ctx.fill();
+		ctx.fillStyle = '#ffffff';
+		ctx.textAlign = 'center';
+		ctx.fillText(FLAG_STYLE[f].text, bx + bw / 2, y + 1);
+		ctx.textAlign = 'left';
+		bx += bw + gap;
+	});
+	return total;
 }
 
 function drawHeading(ctx: CanvasRenderingContext2D, item: Extract<LayoutItem, { kind: 'heading' }>, palette: Palette, font: string): void {
@@ -219,16 +261,29 @@ function drawHeading(ctx: CanvasRenderingContext2D, item: Extract<LayoutItem, { 
 	ctx.font = `500 22px ${font}`;
 	const countWidth = ctx.measureText(String(item.count)).width;
 	ctx.fillStyle = palette.text;
+	const type = typeOfGroup(item.label);
+	const iconWidth = type ? drawTypeIcon(ctx, CARD_TYPES[type], item.x, y, 26) + 10 : 0;
 	ctx.font = `700 24px ${font}`;
-	const label = ellipsize(ctx, item.label, item.w - countWidth - 10);
-	ctx.fillText(label, item.x, y);
-	const w = ctx.measureText(label).width;
+	const label = ellipsize(ctx, item.label, item.w - iconWidth - countWidth - 10);
+	ctx.fillText(label, item.x + iconWidth, y);
+	const w = iconWidth + ctx.measureText(label).width;
 	ctx.fillStyle = palette.muted;
 	ctx.font = `500 22px ${font}`;
 	ctx.fillText(String(item.count), item.x + w + 10, y);
 	ctx.strokeStyle = palette.line;
 	ctx.lineWidth = 2;
 	line(ctx, item.x, item.y + HEADING - 10, item.x + item.w, item.y + HEADING - 10);
+}
+
+/** A card type glyph, size px tall, left edge at x, vertically centred on y, in the current fill. Returns its width. */
+function drawTypeIcon(ctx: CanvasRenderingContext2D, glyph: TypeGlyph, x: number, y: number, size: number): number {
+	const scale = size / GLYPH_HEIGHT;
+	ctx.save();
+	ctx.translate(x - glyph.x * scale, y - size / 2 + GLYPH_TOP * scale);
+	ctx.scale(scale, -scale);
+	ctx.fill(new Path2D(glyph.d));
+	ctx.restore();
+	return glyph.width * scale;
 }
 
 function drawCard(
@@ -260,14 +315,16 @@ function drawCard(
 	if (card.finish === 'foil' || card.finish === 'etched') sheen(ctx, card.finish, x, y, w, h);
 	ctx.restore();
 
+	// Badges inside the name bar, so they show in a stack too.
+	const bh = w * 0.11;
+	const by = y + h * 0.015;
+	let right = x + w + 4;
 	if (card.quantity > 1) {
-		// Inside the name bar, so it shows in a stack too.
 		const text = `×${card.quantity}`;
 		ctx.font = `700 ${Math.round(w * 0.085)}px ${font}`;
 		const bw = ctx.measureText(text).width + w * 0.07;
-		const bh = w * 0.11;
 		const bx = x + w - bw + 4;
-		const by = y + h * 0.015;
+		right = bx - 4;
 		roundRect(ctx, bx, by, bw, bh, 6);
 		ctx.fillStyle = palette.accent;
 		ctx.fill();
@@ -276,6 +333,7 @@ function drawCard(
 		ctx.fillText(text, bx + bw / 2, by + bh / 2 + 1);
 		ctx.textAlign = 'left';
 	}
+	if (card.flags?.length) drawFlags(ctx, card.flags, right, by + bh / 2, bh, font, 'right');
 }
 
 /** A static version of the foil shine of the note. */
@@ -323,6 +381,7 @@ async function drawRow(
 	const size = 22;
 	const cost = costSymbols(card.manaCost);
 	const costWidth = cost.length * (size + 2);
+	const flagsWidth = card.flags?.length ? drawFlags(ctx, card.flags, x + w - costWidth - 8, y, 26, font, 'right') + 12 : 0;
 	let cx = x + w - costWidth;
 	for (const s of cost) {
 		const img = await cache.symbol(s);
@@ -335,7 +394,7 @@ async function drawRow(
 	ctx.fillStyle = palette.text;
 	ctx.font = `${item.featured ? 700 : 400} 22px ${font}`;
 	const finish = card.finish ? ` (${card.finish})` : '';
-	ctx.fillText(ellipsize(ctx, card.name + finish, w - 40 - costWidth - 12), x + 40, y);
+	ctx.fillText(ellipsize(ctx, card.name + finish, w - 40 - costWidth - flagsWidth - 12), x + 40, y);
 }
 
 function drawCurve(ctx: CanvasRenderingContext2D, curve: number[], x: number, y: number, palette: Palette, font: string): void {

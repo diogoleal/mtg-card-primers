@@ -11,6 +11,8 @@ export interface ImageCard {
 	manaCost: string;
 	imageUrl?: string;
 	finish?: string;
+	/** Game Changer badges: "gc", plus "fast" for fast mana. */
+	flags?: ('gc' | 'fast')[];
 }
 
 export interface ImageGroup {

@@ -45,6 +45,8 @@ export interface ScryfallCard {
 	image_uris?: Record<string, string>;
 	card_faces?: ScryfallCardFace[];
 	scryfall_uri: string;
+	/** On the Commander Game Changers list. */
+	game_changer?: boolean;
 }
 
 /** Name as printed in the card's language: "Anel Solar", or face names joined with " // ". */
@@ -69,6 +71,8 @@ export interface CardInfo {
 	oracleText: string;
 	imageUrl?: string;
 	scryfallUri?: string;
+	/** On the Commander Game Changers list (from Scryfall; unknown offline). */
+	gameChanger?: boolean;
 }
 
 export function toCardInfo(card: ScryfallCard): CardInfo {
@@ -109,6 +113,7 @@ export function toCardInfo(card: ScryfallCard): CardInfo {
 		oracleText,
 		imageUrl: images?.normal ?? images?.large ?? images?.small,
 		scryfallUri: card.scryfall_uri,
+		gameChanger: card.game_changer === true,
 	};
 }
 

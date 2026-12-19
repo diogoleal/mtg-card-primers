@@ -1,4 +1,4 @@
-import { MarkdownRenderChild, MarkdownView, Notice, setIcon, type MarkdownPostProcessorContext } from 'obsidian';
+import { MarkdownRenderChild, MarkdownView, Menu, Notice, setIcon, type MarkdownPostProcessorContext } from 'obsidian';
 import type { ScryfallCard } from './card';
 import { parseCombo } from './combo';
 import { cardKey, comboBlocks, comboCards, comboPieces, deckCombos, type DeckCombo } from './deck-combos';
@@ -16,7 +16,9 @@ import {
 	type DeckView,
 	type TypeGroup,
 } from './decklist';
-import { appendManaSymbol, appendManaText } from './mana';
+import { appendCardType, appendFlag, appendManaSymbol, appendManaText } from './mana';
+import { bracketReason, isFastMana, summarizeGameChangers } from './game-changers';
+import { typeOfGroup } from './card-types';
 import type MtgCardPrimersPlugin from './main';
 import { PrintSuggestModal } from './modal';
 import { draw, HAND_SIZE, keep, libraryOf, mulligan, newHand, toggleBottom, type Playtest } from './playtest';
@@ -37,6 +39,8 @@ interface DeckCard {
 	imageUrl?: string;
 	/** The art alone (Scryfall art_crop), for the header. */
 	artUrl?: string;
+	/** On the Commander Game Changers list (Scryfall). */
+	gameChanger: boolean;
 }
 
 interface Group {
@@ -130,6 +134,7 @@ export async function renderDeckBlock(
 		for (const c of colors) appendManaSymbol(pips, `{${c}}`);
 	}
 	meta.createSpan({ text: `${count(main.map((c) => c.entry))} cards` });
+	renderGameChangers(plugin, meta, main, ctx.sourcePath);
 
 	// Sort and view stay together on the right, also when the header wraps.
 	const controls = header.createDiv({ cls: 'mtg-deck-controls' });
@@ -207,6 +212,7 @@ export async function renderDeckBlock(
 				title,
 				colors,
 				count: count(main.map((c) => c.entry)),
+				...gameChangersText(main),
 				arts: commanders.flatMap((c) => (c.artUrl ? [c.artUrl] : [])),
 				curve: curveOf(main),
 			},
@@ -398,7 +404,7 @@ function replaceLine(source: string, from: string, to: string): string {
 
 function deckCard(entry: DeckEntry, card: ScryfallCard | null): DeckCard {
 	if (!card) {
-		return { entry, card, name: entry.query.name, manaCost: '', manaValue: 0, group: 'Other', colors: [] };
+		return { entry, card, name: entry.query.name, manaCost: '', manaValue: 0, group: 'Other', colors: [], gameChanger: false };
 	}
 	const front = card.card_faces?.[0];
 	const typeLine = card.type_line ?? front?.type_line ?? '';
@@ -414,6 +420,7 @@ function deckCard(entry: DeckEntry, card: ScryfallCard | null): DeckCard {
 		colors: card.colors ?? front?.colors ?? [],
 		imageUrl: images?.normal ?? images?.large ?? images?.small,
 		artUrl: images?.art_crop,
+		gameChanger: card.game_changer === true,
 	};
 }
 
@@ -463,6 +470,7 @@ function renderText(
 			}
 			cardLink(plugin, nameEl, c, sourcePath).setText(c.name);
 			if (c.entry.finish) nameEl.createSpan({ cls: `mtg-deck-finish is-${c.entry.finish}`, text: c.entry.finish });
+			gameChangerFlags(nameEl, c);
 			comboMark(nameEl, combosOf(c));
 			if (c.manaCost) appendManaText(row.createSpan({ cls: 'mtg-deck-cost' }), c.manaCost.split(' // ')[0] ?? '');
 		}
@@ -568,6 +576,7 @@ function deckTile(
 		tile.createSpan({ cls: 'mtg-deck-badge', text: `×${c.entry.quantity}` });
 	}
 	comboMark(tile, combosOf(c));
+	if (c.gameChanger) gameChangerFlags(tile.createSpan({ cls: 'mtg-deck-flags' }), c);
 	if (c.imageUrl) {
 		const img = tile.createEl('img', { attr: { src: c.imageUrl, alt: c.name, loading: 'lazy' } });
 		img.addEventListener('error', () => {
@@ -595,6 +604,54 @@ function deckTile(
 	return tile;
 }
 
+/** The header text of the exported image: "2 Game Changers · bracket 3+" (nothing when there are none). */
+function gameChangersText(cards: DeckCard[]): { gameChangers?: string } {
+	const s = summarizeGameChangers(cards);
+	if (!s.gameChangers.length) return {};
+	const fast = s.fastMana.length ? ` (${s.fastMana.length} fast mana)` : '';
+	return { gameChangers: `${plural(s.gameChangers.length, 'Game Changer')}${fast} · bracket ${s.minBracket}${s.minBracket < 5 ? '+' : ''}` };
+}
+
+/** "GC" (and "FAST" for fast mana) after a Game Changer's name or on its image. */
+function gameChangerFlags(parent: HTMLElement, c: DeckCard): void {
+	if (!c.gameChanger) return;
+	appendFlag(parent, 'gc');
+	if (isFastMana(c.name)) appendFlag(parent, 'fast');
+}
+
+/**
+ * "2 Game Changers · bracket 3+" in the header, from the Commander, Companion and Deck sections.
+ * Click: the list, each opens its primer. Nothing when the deck has none.
+ */
+function renderGameChangers(plugin: MtgCardPrimersPlugin, meta: HTMLElement, cards: DeckCard[], sourcePath: string): void {
+	const summary = summarizeGameChangers(cards);
+	const total = summary.gameChangers.length;
+	if (!total) return;
+	const reason = bracketReason(summary);
+	const button = meta.createEl('button', {
+		cls: `mtg-deck-gc is-bracket-${summary.minBracket}`,
+		attr: { title: `${reason}\nClick: list them`, 'aria-label': reason },
+	});
+	appendFlag(button, 'gc');
+	button.appendText(gameChangersText(cards).gameChangers ?? '');
+	button.addEventListener('click', (e) => {
+		const menu = new Menu();
+		for (const name of summary.gameChangers) {
+			const c = cards.find((card) => card.name === name);
+			menu.addItem((item) =>
+				item
+					.setTitle(isFastMana(name) ? `${name} (fast mana)` : name)
+					.setIcon(isFastMana(name) ? 'zap' : 'gem')
+					.onClick((ev) => {
+						if (c && ev instanceof MouseEvent) openCard(plugin, c, sourcePath, ev);
+						else if (c) void plugin.app.workspace.openLinkText(frontFaceName(c.name), sourcePath, false);
+					}),
+			);
+		}
+		menu.showAtMouseEvent(e);
+	});
+}
+
 const ZONE_ICONS: Record<'Commander' | 'Companion', string> = { Commander: 'crown', Companion: 'paw-print' };
 
 /** The commander's art next to the deck's title (both partners'). Click: its primer. */
@@ -611,6 +668,8 @@ function renderCommanderArt(plugin: MtgCardPrimersPlugin, header: HTMLElement, c
 
 function groupHeading(parent: HTMLElement, group: Group): void {
 	const heading = parent.createDiv({ cls: 'mtg-deck-group-title' });
+	const type = typeOfGroup(group.label);
+	if (type) appendCardType(heading, type);
 	heading.createSpan({ text: group.label });
 	heading.createSpan({ cls: 'mtg-deck-group-count', text: String(count(group.cards.map((c) => c.entry))) });
 }
@@ -655,6 +714,7 @@ function imageGroup(group: Group): ImageGroup {
 			manaCost: c.manaCost.split(' // ')[0] ?? '',
 			...(c.imageUrl ? { imageUrl: c.imageUrl } : {}),
 			...(c.entry.finish ? { finish: c.entry.finish } : {}),
+			...(c.gameChanger ? { flags: isFastMana(c.name) ? ['gc', 'fast'] : ['gc'] } : {}),
 		})),
 	};
 }

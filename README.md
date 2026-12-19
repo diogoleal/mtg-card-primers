@@ -97,7 +97,7 @@ Log every game a deck plays in an `mtg-games` block, one line each: `2026-11-28:
 
 ### Symbols
 
-Write `{1}{B}`, `{T}`, `[+1]`, `{set:dsc:m}` or `[BRACKET 3]` in any note and they turn into mana symbols, loyalty shields, set symbols and Commander bracket badges.
+Write `{1}{B}`, `{T}`, `[+1]`, `{set:dsc:m}`, `{creature}`, `{gc}` or `[BRACKET 3]` in any note and they turn into mana symbols, loyalty shields, set symbols, card type symbols, Game Changer badges and Commander bracket badges.
 
 ![What you write and the symbols you see: mana, loyalty, level, set symbols and Commander brackets](https://raw.githubusercontent.com/diogoleal/mtg-card-primers/main/docs/images/symbols.png)
 
@@ -130,7 +130,7 @@ Everything is a command away: open the palette (`Ctrl/Cmd+P`) and type **mtg**.
 | **Insert shared card** | A card and the decks that share it |
 | **Insert game log** · **Log a game** | A game log, or a game added to the note's log |
 | **Insert card text** · **Insert card art** · **Insert full card image** · **Insert set symbol** | The card's text or images, as plain Markdown |
-| **Insert symbol** | Pick from every mana symbol, loyalty cost and Commander bracket, drawn |
+| **Insert symbol** | Pick from every mana symbol, loyalty cost, Commander bracket and card type, drawn |
 | **Open primer of the card link at the cursor** | The primer of the `[[Card]]` under the cursor, in the side panel |
 | **Export primer to Moxfield** | The note as a Moxfield primer, ready to paste, or saved as a file |
 | **Toggle card previews on hover** · **Toggle symbols in notes** | Turn those features on or off |
@@ -189,4 +189,4 @@ Want to see every block in one note? [example-primer.md](docs/example-primer.md)
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The card type symbols come from the [Mana](https://github.com/andrewgioia/mana) font by Andrew Gioia (SIL Open Font License 1.1).

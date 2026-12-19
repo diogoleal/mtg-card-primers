@@ -101,3 +101,32 @@ test('Commander brackets', () => {
 test('invalid brackets are ignored', () => {
 	assert.deepEqual(values('[BRACKET 6] [B0] [b2] [B3-2] [B3-3] [[B3]] [B3](x) item[B3] [BRACKET3]'), []);
 });
+
+test('card types, in English and Portuguese, any case', () => {
+	assert.deepEqual(values('{creature} {Land} {INSTANT} {terreno} {feitiço} {feitico} {instantânea} {tribal} {planeswalker}'), [
+		'type:creature',
+		'type:land',
+		'type:instant',
+		'type:land',
+		'type:sorcery',
+		'type:sorcery',
+		'type:instant',
+		'type:kindred',
+		'type:planeswalker',
+	]);
+});
+
+test('card types: template braces and unknown names stay text', () => {
+	assert.deepEqual(values('{{land}} {lands} {name} `{creature}`'), []);
+	assert.deepEqual(positions('A {artifact}{creature}.'), ['{artifact}', '{creature}']);
+});
+
+test('Game Changer and fast mana flags', () => {
+	assert.deepEqual(values('{gc} {GC} {gamechanger} {fast} {FastMana} {{gc}}'), [
+		'flag:gc',
+		'flag:gc',
+		'flag:gc',
+		'flag:fast',
+		'flag:fast',
+	]);
+});

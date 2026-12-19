@@ -10,6 +10,7 @@ import { parseCombo, PLAYER_TARGET_LABELS, ZONE_LABELS, type ComboCard, type Tar
 import { chronological, gameStats, joinOpponents, parseGames, shortNameMatch } from './games.ts';
 import { parseHand } from './hand.ts';
 import { MANA_SYMBOLS } from './mana-symbols.ts';
+import { CARD_TYPES, type CardType } from './card-types.ts';
 import { findInlineSymbols } from './mana-scan.ts';
 import { parseMoxfieldLine, type CardQuery } from './moxfield.ts';
 import { parseSwaps, type SwapCard } from './swap.ts';
@@ -149,6 +150,8 @@ function symbols(text: string): string {
 		else if (m.kind === 'loyalty') out += m.value.replace('−', '-');
 		else if (m.kind === 'level') out += `LEVEL ${m.value}`;
 		else if (m.kind === 'bracket') out += bracket(m.value);
+		else if (m.kind === 'type') out += CARD_TYPES[m.value as CardType].name;
+		else if (m.kind === 'flag') out += m.value === 'fast' ? 'fast mana' : 'Game Changer';
 		else out = out.replace(/ $/, ''); // set symbols: nothing, nor the space before them
 		last = m.to;
 	}

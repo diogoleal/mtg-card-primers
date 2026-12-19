@@ -5,12 +5,16 @@
  * - level bands: [LEVEL 1-4], [LEVEL 5+]
  * - set symbols: {set:dsc}, {set:dsc:r} (rarity c, u, r, m, s or b)
  * - Commander brackets: [BRACKET 3], [BRACKET 2-3], short [B3] / [B2-3]
+ * - card types: {creature}, {land}, {instant}… (also in Portuguese: {criatura}, {terreno}…)
+ * - Commander flags: {gc} / {gamechanger} (Game Changer), {fast} / {fastmana} (fast mana)
  * skipping places where these characters mean something else: frontmatter, fenced code,
  * inline code and math.
  * Pure module (no Obsidian imports) so it can be unit-tested with node:test.
  */
 
-export type SymbolKind = 'mana' | 'loyalty' | 'level' | 'set' | 'bracket';
+import { CARD_TYPE_NAMES, cardTypeOf } from './card-types.ts';
+
+export type SymbolKind = 'mana' | 'loyalty' | 'level' | 'set' | 'bracket' | 'type' | 'flag';
 
 export interface SymbolMatch {
 	from: number;
@@ -18,7 +22,7 @@ export interface SymbolMatch {
 	kind: SymbolKind;
 	/** Matched source text, e.g. "{B}", "[-2]", "[LEVEL 5+]". */
 	symbol: string;
-	/** Normalized value: "{B}", "−2", "5+", "dsc:r" (set code, then rarity letter or nothing), "3" or "2-3" (bracket). */
+	/** Normalized value: "{B}", "−2", "5+", "dsc:r" (set code, then rarity letter or nothing), "3" or "2-3" (bracket), "creature" (type), "gc" or "fast" (flag). */
 	value: string;
 }
 
@@ -27,8 +31,10 @@ export interface SymbolMatch {
  * checked in code, because regex lookbehind needs iOS 16.4+) and right before "]", "(" or "[" (wikilinks
  * and Markdown links).
  */
-const TOKEN =
-	/\{set:(?<set>[a-z0-9]{2,6})(?::(?<rarity>[curmsb]))?\}|\{[^{}\s]{1,6}\}|\[(?:(?<loyalty>[+\-−](?:\d{1,2}|X)|0)|LEVEL (?<level>\d{1,2}(?:-\d{1,2}|\+))|BRACKET (?<bracket>[1-5](?:-[1-5])?)|B(?<bshort>[1-5](?:-[1-5])?))\](?![\]([])/gi;
+const TOKEN = new RegExp(
+	String.raw`\{set:(?<set>[a-z0-9]{2,6})(?::(?<rarity>[curmsb]))?\}|\{(?<type>${CARD_TYPE_NAMES})\}|\{(?<flag>gc|gamechanger|fast|fastmana)\}|\{[^{}\s]{1,6}\}|\[(?:(?<loyalty>[+\-−](?:\d{1,2}|X)|0)|LEVEL (?<level>\d{1,2}(?:-\d{1,2}|\+))|BRACKET (?<bracket>[1-5](?:-[1-5])?)|B(?<bshort>[1-5](?:-[1-5])?))\](?![\]([])`,
+	'gi',
+);
 
 /** "+1" → "+1", "-2" → "−2" (true minus sign), "+x" → "+X". */
 export function normalizeLoyalty(raw: string): string {
@@ -43,7 +49,14 @@ export function findInlineSymbols(text: string, isManaSymbol: (s: string) => boo
 		const to = from + m[0].length;
 		const g = m.groups ?? {};
 		if (m[0].startsWith('[') && from > 0 && /[[\w]/.test(text[from - 1]!)) continue;
-		if (g.set) {
+		if (g.flag) {
+			if (text[from - 1] === '{' || text[to] === '}') continue;
+			out.push({ from, to, kind: 'flag', symbol: m[0], value: g.flag.toLowerCase().startsWith('fast') ? 'fast' : 'gc' });
+		} else if (g.type) {
+			// "{{land}}" is template syntax, not a symbol.
+			if (text[from - 1] === '{' || text[to] === '}') continue;
+			out.push({ from, to, kind: 'type', symbol: m[0], value: cardTypeOf(m[0])! });
+		} else if (g.set) {
 			const value = g.rarity ? `${g.set}:${g.rarity}` : g.set;
 			out.push({ from, to, kind: 'set', symbol: m[0], value: value.toLowerCase() });
 		} else if (g.bracket || g.bshort) {

@@ -182,6 +182,51 @@ img.mtg-mana.mtg-mana-glyph {
 	letter-spacing: 0.04em;
 }
 
+/* Game Changer / fast mana badges ({gc}, {fastmana}, and on Game Changer cards). */
+.mtg-flag {
+	display: inline-block;
+	margin: 0 0.15em;
+	padding: 0 0.4em;
+	border-radius: var(--radius-s);
+	background: #b45309;
+	color: #fff;
+	font-size: 0.72em;
+	font-weight: var(--font-bold);
+	letter-spacing: 0.05em;
+	line-height: 1.5;
+	vertical-align: 0.12em;
+	white-space: nowrap;
+}
+
+.mtg-flag-fast {
+	background: #b91c1c;
+}
+
+/* Card type symbols ({creature}, {land}…): bundled glyphs in the text colour. */
+.mtg-type {
+	display: inline-block;
+	height: 1em;
+	margin: 0 0.1em;
+	vertical-align: -0.15em;
+	line-height: 0;
+}
+
+.mtg-card-type .mtg-type {
+	margin: 0 0.3em 0 0;
+}
+
+.mtg-deck-group-title .mtg-type {
+	align-self: center;
+	margin: 0;
+}
+
+.mtg-type svg {
+	display: block;
+	width: auto;
+	height: 100%;
+	fill: currentColor;
+}
+
 /* Set symbols ({set:dsc:r}): Scryfall's SVG inline, filled with the rarity colour (gradients in svg.ts). */
 .mtg-set {
 	display: inline-block;
@@ -3196,4 +3241,68 @@ button.mtg-spellbook-more {
 	display: block;
 	width: 100%;
 	height: auto;
+}
+
+/* Game Changers: count in the deck header, badges on the cards. */
+.mtg-deck-gc {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	height: auto;
+	padding: 0 var(--size-4-2) 0 2px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-s);
+	background: transparent;
+	box-shadow: none;
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+	cursor: pointer;
+}
+
+.mtg-deck-gc:hover {
+	background: var(--background-modifier-hover);
+	color: var(--text-normal);
+}
+
+.mtg-deck-gc.is-bracket-5 {
+	border-color: #b91c1c;
+}
+
+.mtg-deck-name .mtg-flag {
+	margin-left: var(--size-4-2);
+	margin-right: 0;
+	font-size: var(--font-ui-smaller);
+	vertical-align: 1px;
+}
+
+.mtg-deck-name .mtg-flag + .mtg-flag {
+	margin-left: 3px;
+}
+
+.mtg-deck-tile > .mtg-deck-flags {
+	position: absolute;
+	z-index: 1;
+	top: 1.5%;
+	right: -4px;
+	display: flex;
+	gap: 2px;
+	pointer-events: none;
+}
+
+.mtg-deck-tile.has-copies > .mtg-deck-flags {
+	right: 2.4em;
+}
+
+.mtg-deck-flags .mtg-flag {
+	margin: 0;
+	font-size: var(--font-ui-smaller);
+	box-shadow: var(--shadow-s);
+}
+
+.mtg-card-name .mtg-flag:first-of-type {
+	margin-left: 0.5em;
+}
+
+.mtg-deck-gc .mtg-flag {
+	margin-right: 4px;
 }

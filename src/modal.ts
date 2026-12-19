@@ -179,14 +179,14 @@ export function confirm(app: App, title: string, message: string, cta: string): 
 	});
 }
 
-/** Picker for "Insert symbol": every mana symbol, loyalty costs, level bands and Commander brackets, drawn. */
+/** Picker for "Insert symbol": every mana symbol, loyalty costs, level bands, Commander brackets and card types, drawn. */
 export class SymbolSuggestModal extends FuzzySuggestModal<readonly [string, string]> {
 	constructor(
 		app: App,
 		private onPick: (token: string) => void,
 	) {
 		super(app);
-		this.setPlaceholder('Symbol: type {B}, tap, loyalty, bracket…');
+		this.setPlaceholder('Symbol: type {B}, tap, loyalty, bracket, creature…');
 	}
 
 	getItems(): (readonly [string, string])[] {

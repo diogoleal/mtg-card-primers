@@ -2,7 +2,9 @@ import { getFrontMatterInfo, parseYaml, type MarkdownPostProcessorContext } from
 import { cardInfoFromFrontmatter, toCardInfo, type CardInfo } from './card';
 import type MtgCardPrimersPlugin from './main';
 import { parseMoxfieldLine } from './moxfield';
-import { appendManaText, appendOracleText, appendSetSymbol } from './mana';
+import { appendCardType, appendFlag, appendManaText, appendOracleText, appendSetSymbol } from './mana';
+import { typesInLine } from './card-types';
+import { isFastMana } from './game-changers';
 import { setSymbolValue } from './insert';
 import { findPrimerByName } from './primers';
 
@@ -114,10 +116,18 @@ export function renderCard(root: HTMLElement, card: CardInfo, opts: { image?: bo
 
 	const info = root.createDiv({ cls: 'mtg-card-info' });
 	const header = info.createDiv({ cls: 'mtg-card-header' });
-	header.createSpan({ cls: 'mtg-card-name', text: card.name });
+	const nameEl = header.createSpan({ cls: 'mtg-card-name', text: card.name });
+	if (card.gameChanger) {
+		appendFlag(nameEl, 'gc');
+		if (isFastMana(card.name)) appendFlag(nameEl, 'fast');
+	}
 	if (card.manaCost) appendManaText(header.createSpan({ cls: 'mtg-card-cost' }), card.manaCost);
 
-	if (card.typeLine) info.createDiv({ cls: 'mtg-card-type', text: card.typeLine });
+	if (card.typeLine) {
+		const typeEl = info.createDiv({ cls: 'mtg-card-type' });
+		for (const type of typesInLine(card.typeLine)) appendCardType(typeEl, type);
+		typeEl.appendText(card.typeLine);
+	}
 	if (card.oracleText) appendOracleText(info.createDiv({ cls: 'mtg-card-text' }), card.oracleText);
 
 	const footer = info.createDiv({ cls: 'mtg-card-footer' });

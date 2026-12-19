@@ -103,6 +103,19 @@ Cards are matched by name, as Scryfall knows them: `Anel Solar` in a combo match
 
 **Find combos** looks for more on Commander Spellbook: the deck's combos, the ones a card away and a bracket estimate. See [Find combos](combos.md#find-combos-on-commander-spellbook).
 
+**Game Changers**
+
+Cards on the Commander [Game Changers](https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-december-14-2026) list get a **GC** badge in every view, and the fast mana ones (Ancient Tomb, Mana Vault, the Moxes…) also get **FAST**. The header counts them and shows the lowest bracket they allow, like *4 Game Changers (1 fast mana) · bracket 4+*:
+
+| Game Changers | Lowest bracket |
+|---|---|
+| none | 1 |
+| up to 3, none of them fast mana | 3 |
+| up to 6, up to 3 of them fast mana | 4 |
+| more | 5 |
+
+Hover the count to see why; click it to list them and open their primers. It only looks at the Game Changers: two-card combos, extra turns and mass land denial count too (see [Find combos](combos.md#find-combos-on-commander-spellbook)). Which cards are Game Changers comes from Scryfall, which follows the official list. The fast mana list is the one in the update.
+
 **Export image**
 
 The image button in the decklist's header makes a PNG of the deck to share on Discord, in a group chat or on social media: the commander's art, the title, colour identity and card count, the cards and the mana curve. It is 1600 pixels wide, whatever the width of the note.

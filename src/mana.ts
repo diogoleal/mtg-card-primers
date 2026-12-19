@@ -2,7 +2,8 @@ import { MANA_SYMBOLS, SYMBOL_BASE_URL } from './mana-symbols';
 import { findInlineSymbols, splitOracleLine, type SymbolMatch } from './mana-scan';
 import { RARITY_NAMES } from './insert';
 import type { SetInfo } from './scryfall';
-import { appendShape, ensureRarityGradients, safeSvg } from './svg';
+import { appendShape, ensureRarityGradients, safeSvg, typeSvg } from './svg';
+import { CARD_TYPES, type CardType } from './card-types';
 
 /** Set by the plugin on load: finds a set's name and icon (Scryfall /sets, cached). */
 let lookupSet: ((code: string) => Promise<SetInfo | null>) | null = null;
@@ -109,15 +110,35 @@ export function appendBracket(parent: HTMLElement, value: string): void {
 	badge.createSpan({ cls: 'mtg-bracket-value', text: hi ? `${lo}–${hi}` : `${lo} · ${BRACKET_NAMES[lo] ?? ''}` });
 }
 
+/** Card type symbol ("creature", "land"…), drawn from bundled glyphs: works offline and follows the theme. */
+export function appendCardType(parent: HTMLElement, type: CardType): void {
+	const glyph = CARD_TYPES[type];
+	const span = parent.createSpan({ cls: `mtg-type mtg-type-${type}`, attr: { title: glyph.name, 'aria-label': glyph.name, role: 'img' } });
+	span.appendChild(typeSvg(span.ownerDocument, glyph));
+}
+
+const FLAGS = {
+	gc: { text: 'GC', title: 'Game Changer (Commander brackets)' },
+	fast: { text: 'FAST', title: 'Fast mana Game Changer (Commander brackets)' },
+};
+
+/** Game Changer / fast mana badge. Drawn with CSS, works offline. */
+export function appendFlag(parent: HTMLElement, flag: 'gc' | 'fast'): HTMLElement {
+	const { text, title } = FLAGS[flag];
+	return parent.createSpan({ cls: `mtg-flag mtg-flag-${flag}`, text, attr: { title, 'aria-label': title } });
+}
+
 export function appendSymbol(parent: HTMLElement, m: Pick<SymbolMatch, 'kind' | 'value'>): void {
 	if (m.kind === 'mana') appendManaSymbol(parent, m.value);
 	else if (m.kind === 'loyalty') appendLoyalty(parent, m.value);
 	else if (m.kind === 'set') appendSetSymbol(parent, m.value);
 	else if (m.kind === 'bracket') appendBracket(parent, m.value);
+	else if (m.kind === 'type') appendCardType(parent, m.value as CardType);
+	else if (m.kind === 'flag') appendFlag(parent, m.value === 'fast' ? 'fast' : 'gc');
 	else appendLevel(parent, m.value);
 }
 
-/** Appends text to parent, turning symbols ({B}, [+1], [LEVEL 1-4], [BRACKET 3]…) into icons. */
+/** Appends text to parent, turning symbols ({B}, [+1], [LEVEL 1-4], [BRACKET 3], {creature}…) into icons. */
 export function appendManaText(parent: HTMLElement, text: string): void {
 	let last = 0;
 	for (const m of findInlineSymbols(text, isManaSymbol)) {
@@ -142,7 +163,7 @@ export function appendOracleText(parent: HTMLElement, text: string): void {
 }
 
 const SKIP_SELECTOR =
-	'code, pre, .math, mjx-container, .frontmatter, .metadata-container, .mtg-mana, .mtg-loyalty, .mtg-level, .mtg-set, .mtg-bracket, script, style, textarea, input';
+	'code, pre, .math, mjx-container, .frontmatter, .metadata-container, .mtg-mana, .mtg-loyalty, .mtg-level, .mtg-set, .mtg-bracket, .mtg-type, .mtg-flag, script, style, textarea, input';
 
 /** Reading view: replaces symbols in the rendered text nodes of el. */
 export function replaceManaInElement(el: HTMLElement): void {

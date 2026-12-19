@@ -3,6 +3,8 @@
  * which older Obsidian versions support only partially.
  */
 
+import { GLYPH_HEIGHT, GLYPH_TOP, type TypeGlyph } from './card-types';
+
 const NS = 'http://www.w3.org/2000/svg';
 
 function svgEl<K extends keyof SVGElementTagNameMap>(doc: Document, tag: K): SVGElementTagNameMap[K] {
@@ -128,4 +130,16 @@ export function ensureRarityGradients(doc: Document): void {
 /** Plugin unload: removes the gradients added to this document. */
 export function removeRarityGradients(doc: Document): void {
 	doc.body.querySelectorAll(`:scope > svg.${DEFS_CLASS}`).forEach((el) => el.remove());
+}
+
+/** A card type symbol (see card-types.ts), filled with the text colour. */
+export function typeSvg(doc: Document, glyph: TypeGlyph): SVGSVGElement {
+	const svg = svgEl(doc, 'svg');
+	svg.setAttribute('viewBox', `${glyph.x} ${-GLYPH_TOP} ${glyph.width} ${GLYPH_HEIGHT}`);
+	svg.setAttribute('aria-hidden', 'true');
+	const path = svgEl(doc, 'path');
+	path.setAttribute('transform', 'scale(1,-1)');
+	path.setAttribute('d', glyph.d);
+	svg.appendChild(path);
+	return svg;
 }
